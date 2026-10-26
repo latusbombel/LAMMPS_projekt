@@ -1,0 +1,65 @@
+# ============================================================================
+# 						Master Self-Assembly Script
+# ============================================================================
+
+units           metal                 
+atom_style      atomic
+boundary        p p p
+
+# --- 1. Derived System & Box Variables ---
+variable        Ntot equal ${NA}+${NB}
+variable        rho0 equal 0.001    # Low-density gas phase (80x80x80 for N=512)
+variable        Lhalf equal 0.5*(${Ntot}/${rho0})^(1.0/3.0)
+
+# Generate unique deterministic seeds per (Ntot, NA, rep)
+variable        seedA equal 10000 + ${Ntot}*100 + ${NA}*10 + ${rep}
+variable        seedB equal 50000 + ${Ntot}*100 + ${NB}*10 + ${rep}
+variable        seedV equal 90000 + ${Ntot}*100 + ${rep}
+
+# --- 2. Box & Random Gas Initialization ---
+region          simbox block -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
+create_box      2 simbox
+
+create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
+create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
+
+mass 			1 74.922
+mass 			2 69.723
+
+# --- 3. Tabulated Oscillatory Pair Potential (EOPP) ---
+pair_style      table linear  751
+pair_coeff      1 1 table.eopp EOPP_AsAs 7.80
+pair_coeff      2 2 table.eopp EOPP_GaGa 7.80
+pair_coeff      1 2 table.eopp EOPP_GaAs 4.86
+
+neighbor        0.5 bin
+neigh_modify    every 1 delay 0 check yes
+
+# --- 4. Thermostat & Linear Cooling Ramp
+timestep        0.002               # Exact timestep from paper (dt = 0.005)
+velocity        all create 6000 ${seedV} mom yes rot yes dist gaussian
+
+# --- 4.1 Quick cool from gas phase
+# Tdamp = 100 * dt = 0.5
+fix             initial_cool all nvt temp 6000.0 3000.0 0.2
+fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
+
+# --- 5. Logging & Trajectory Output ---
+thermo          10000
+thermo_style    custom step temp pe ke etotal press
+log             ${outdir}/log.lammps
+
+# Save periodic snapshots and final configuration for freud / OVITO analysis
+dump            traj all custom 50000 ${outdir}/traj.lammpstrj id type x y z
+dump_modify     traj sort id
+
+run 			100000
+
+unfix 			initial_cool
+
+# --- 4.2 Crystalization 3000K -> 300K
+fix             crystalization all nvt temp 3000.0 300.0 0.2
+
+run             ${nsteps}
+
+write_data      ${outdir}/final_config.data nocoeff

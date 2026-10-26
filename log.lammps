@@ -1,0 +1,92 @@
+LAMMPS (22 Jul 2025 - Update 4)
+  using 3 OpenMP thread(s) per MPI task
+package omp 3
+using multi-threaded neighbor list subroutines
+# ============================================================================
+# 						Master Self-Assembly Script
+# ============================================================================
+
+units           metal
+atom_style      atomic
+boundary        p p p
+
+# --- 1. Derived System & Box Variables ---
+variable        Ntot equal ${NA}+${NB}
+variable        Ntot equal 364+${NB}
+variable        Ntot equal 364+365
+variable        rho0 equal 0.001    # Low-density gas phase (80x80x80 for N=512)
+variable        Lhalf equal 0.5*(${Ntot}/${rho0})^(1.0/3.0)
+variable        Lhalf equal 0.5*(729/${rho0})^(1.0/3.0)
+variable        Lhalf equal 0.5*(729/0.001)^(1.0/3.0)
+
+# Generate unique deterministic seeds per (Ntot, NA, rep)
+variable        seedA equal 10000 + ${Ntot}*100 + ${NA}*10 + ${rep}
+variable        seedA equal 10000 + 729*100 + ${NA}*10 + ${rep}
+variable        seedA equal 10000 + 729*100 + 364*10 + ${rep}
+variable        seedA equal 10000 + 729*100 + 364*10 + 5
+variable        seedB equal 50000 + ${Ntot}*100 + ${NB}*10 + ${rep}
+variable        seedB equal 50000 + 729*100 + ${NB}*10 + ${rep}
+variable        seedB equal 50000 + 729*100 + 365*10 + ${rep}
+variable        seedB equal 50000 + 729*100 + 365*10 + 5
+variable        seedV equal 90000 + ${Ntot}*100 + ${rep}
+variable        seedV equal 90000 + 729*100 + ${rep}
+variable        seedV equal 90000 + 729*100 + 5
+
+# --- 2. Box & Random Gas Initialization ---
+region          simbox block -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
+region          simbox block -45 ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
+region          simbox block -45 45 -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
+region          simbox block -45 45 -45 ${Lhalf} -${Lhalf} ${Lhalf}
+region          simbox block -45 45 -45 45 -${Lhalf} ${Lhalf}
+region          simbox block -45 45 -45 45 -45 ${Lhalf}
+region          simbox block -45 45 -45 45 -45 45
+create_box      2 simbox
+Created orthogonal box = (-45 -45 -45) to (45 45 45)
+  1 by 1 by 1 MPI processor grid
+
+create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
+create_atoms    1 random 364 ${seedA} simbox overlap 2.1 maxtry 5000
+create_atoms    1 random 364 86545 simbox overlap 2.1 maxtry 5000
+Created 364 atoms
+  using lattice units in orthogonal box = (-45 -45 -45) to (45 45 45)
+  create_atoms CPU = 0.005 seconds
+create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
+create_atoms    2 random 365 ${seedB} simbox overlap 2.1 maxtry 5000
+create_atoms    2 random 365 126555 simbox overlap 2.1 maxtry 5000
+Created 365 atoms
+  using lattice units in orthogonal box = (-45 -45 -45) to (45 45 45)
+  create_atoms CPU = 0.014 seconds
+
+mass 			1 74.922
+mass 			2 69.723
+
+# --- 3. Tabulated Oscillatory Pair Potential (EOPP) ---
+pair_style      table linear  751
+pair_coeff      1 1 table.eopp EOPP_AsAs 7.80
+WARNING: 1 of 751 force values in table EOPP_AsAs are inconsistent with -dE/dr.
+WARNING:  Should only be flagged at inflection points (src/pair_table.cpp:469)
+pair_coeff      2 2 table.eopp EOPP_GaGa 7.80
+WARNING: 3 of 751 force values in table EOPP_GaGa are inconsistent with -dE/dr.
+WARNING:  Should only be flagged at inflection points (src/pair_table.cpp:469)
+pair_coeff      1 2 table.eopp EOPP_GaAs 4.86
+WARNING: 3 of 751 force values in table EOPP_GaAs are inconsistent with -dE/dr.
+WARNING:  Should only be flagged at inflection points (src/pair_table.cpp:469)
+
+neighbor        0.5 bin
+neigh_modify    every 1 delay 0 check yes
+
+# --- 4. Thermostat & Linear Cooling Ramp
+timestep        0.002               # Exact timestep from paper (dt = 0.005)
+velocity        all create 6000 ${seedV} mom yes rot yes dist gaussian
+velocity        all create 6000 162905 mom yes rot yes dist gaussian
+
+# --- 4.1 Quick cool from gas phase
+# Tdamp = 100 * dt = 0.5
+fix             initial_cool all nvt temp 6000.0 3000.0 0.2
+fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
+
+# --- 5. Logging & Trajectory Output ---
+thermo          10000
+thermo_style    custom step temp pe ke etotal press
+log             ${outdir}/log.lammps
+log             729/rep_5/log.lammps
