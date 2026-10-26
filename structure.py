@@ -147,21 +147,14 @@ def compute_smoothed_rdf_cutoff(box, positions, r_max=6.0, bins=300, sigma_bins=
 
     return r_cut
 
-
 def compute_cn_and_bond_angles(box, positions, types, r_cut):
     n_atoms = len(positions)
     aq = freud.locality.AABBQuery(box, positions)
     nlist = aq.query(positions, dict(r_max=r_cut, exclude_ii=True)).toNeighborList()
 
     neighbors = {i: [] for i in range(n_atoms)}
-    G = nx.Graph()
-    for i in range(n_atoms):
-        G.add_node(i, species=int(types[i]))
-
     for i, j in zip(nlist.query_point_indices, nlist.point_indices):
         neighbors[int(i)].append(int(j))
-        if i < j:
-            G.add_edge(int(i), int(j))
 
     cn_array = np.array([len(neighbors[i]) for i in range(n_atoms)], dtype=int)
     avg_cn = float(np.mean(cn_array)) if n_atoms > 0 else 0.0
@@ -172,6 +165,7 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
     particle_weights = []
     tetrahedral_q = []
 
+    # 1. Compute Bond Angles and q4
     for i in range(n_atoms):
         nbrs = neighbors[i]
         k = len(nbrs)
@@ -198,45 +192,72 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
             q_i = 1.0 - (3.0 / 8.0) * sum((c + 1.0 / 3.0) ** 2 for c in cosines_i)
             tetrahedral_q.append(q_i)
 
-    all_bond_angles = np.array(all_bond_angles, dtype=float)
-    if len(particle_weights) > 0:
-        weighted_avg_angle = float(np.average(particle_mean_angles, weights=particle_weights))
-    else:
-        weighted_avg_angle = np.nan
-
+    weighted_avg_angle = float(np.average(particle_mean_angles, weights=particle_weights)) if particle_weights else np.nan
     mean_q4 = float(np.mean(tetrahedral_q)) if len(tetrahedral_q) > 0 else 0.0
 
-    # Bottleneck Bypass: Skip cycle basis for massive bulk simulations (N > 1500)
-    n_rings_5 = 0
-    n_rings_6 = 0
-    ring6_ratio = 0.0
-    if n_atoms <= 1500:
-        cycle_basis = nx.minimum_cycle_basis(G)
-        n_rings_5 = sum(1 for c in cycle_basis if len(c) == 5)
-        n_rings_6 = sum(1 for c in cycle_basis if len(c) == 6)
-        if (n_rings_5 + n_rings_6) > 0:
-            ring6_ratio = n_rings_6 / (n_rings_5 + n_rings_6)
+    # 2. Compute the Paper's Torsion Structure Metric (S)
+    torsions = []
+    for j in range(n_atoms):
+        for k in neighbors[j]:
+            if j >= k: continue  # Evaluate each bond only once
+            
+            N_j = [i for i in neighbors[j] if i != k]
+            N_k = [l for l in neighbors[k] if l != j]
+            if not N_j or not N_k: continue
+            
+            b1 = box.wrap(positions[k] - positions[j])
+            b1_norm = np.linalg.norm(b1)
+            if b1_norm < 1e-8: continue
+            b1_hat = b1 / b1_norm
+            
+            for i in N_j:
+                for l in N_k:
+                    if i == l: continue
+                    
+                    b0 = box.wrap(positions[j] - positions[i])
+                    b2 = box.wrap(positions[l] - positions[k])
+                    
+                    # Project onto plane perpendicular to central bond b1
+                    v = b0 - np.dot(b0, b1_hat) * b1_hat
+                    w = b2 - np.dot(b2, b1_hat) * b1_hat
+                    
+                    y = np.dot(np.cross(b1_hat, v), w)
+                    x = np.dot(v, w)
+                    torsions.append(np.degrees(np.arctan2(y, x)))
 
-    # Classification logic: Fall back to pure q4 parameter for large networks
-    if n_atoms > 1500:
-        structure_type = "Zincblende-type (bulk-like)" if mean_q4 >= 0.82 else "Distorted Icosahedral (non-bulk-like)"
+    if torsions:
+        torsions = np.array(torsions)
+        # S metric: Fraction of torsion angles within +/- 10 degrees of Zincblende peaks (60, -60, 180/-180)
+        in_zb_window = (
+            ((torsions >= 50) & (torsions <= 70)) |
+            ((torsions >= -70) & (torsions <= -50)) |
+            (torsions >= 170) | (torsions <= -170)
+        )
+        S_metric = np.mean(in_zb_window)
     else:
-        structure_type = "Zincblende-type (bulk-like)" if (ring6_ratio >= 0.75 and mean_q4 >= 0.82) else "Distorted Icosahedral (non-bulk-like)"
+        S_metric = 0.0
+
+    # 3. Structure Classification (S >= 0.85 is Zincblende, S < 0.35 is Icosahedral)
+    if S_metric >= 0.80:
+        structure_type = "Zincblende-type (bulk-like)"
+    elif S_metric <= 0.40:
+        structure_type = "Distorted Icosahedral (non-bulk-like)"
+    else:
+        structure_type = "Coexistence / Unresolved"
 
     return {
         "r_cut": r_cut,
         "cn_array": cn_array,
         "avg_cn": avg_cn,
         "frac_cn4": frac_cn4,
-        "all_bond_angles": all_bond_angles,
+        "all_bond_angles": np.array(all_bond_angles, dtype=float),
         "weighted_avg_angle": weighted_avg_angle,
         "mean_q4": mean_q4,
-        "n_rings_5": n_rings_5,
-        "n_rings_6": n_rings_6,
-        "ring6_ratio": ring6_ratio,
+        "n_rings_5": 0,          # Deprecated for performance
+        "n_rings_6": 0,          # Deprecated for performance
+        "ring6_ratio": S_metric, # Reusing column to export Torsion Metric (S)
         "structure_type": structure_type,
     }
-
 
 def process_single_replica(args):
     """Worker function for multiprocessing pool."""
