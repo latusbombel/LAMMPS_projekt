@@ -214,7 +214,7 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
                 for l in N_k:
                     if i == l: continue
                     
-                    b0 = box.wrap(positions[j] - positions[i])
+                    b0 = box.wrap(positions[i] - positions[j])
                     b2 = box.wrap(positions[l] - positions[k])
                     
                     # Project onto plane perpendicular to central bond b1
@@ -238,9 +238,9 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
         S_metric = 0.0
 
     # 3. Structure Classification (S >= 0.85 is Zincblende, S < 0.35 is Icosahedral)
-    if S_metric >= 0.80:
+    if S_metric >= 0.85:
         structure_type = "Zincblende-type (bulk-like)"
-    elif S_metric <= 0.40:
+    elif S_metric <= 0.35:
         structure_type = "Distorted Icosahedral (non-bulk-like)"
     else:
         structure_type = "Coexistence / Unresolved"

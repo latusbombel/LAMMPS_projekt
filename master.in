@@ -32,16 +32,14 @@ pair_coeff      1 1 table.eopp EOPP_AsAs 7.80
 pair_coeff      2 2 table.eopp EOPP_GaGa 7.80
 pair_coeff      1 2 table.eopp EOPP_GaAs 4.86
 
-neighbor        0.5 bin
-neigh_modify    every 1 delay 0 check yes
+neighbor        2.0 bin
+neigh_modify    delay 5 every 1 check yes
 
 # --- 4. Thermostat & Linear Cooling Ramp
-timestep        0.002               # Exact timestep from paper (dt = 0.005)
-velocity        all create 6000 ${seedV} mom yes rot yes dist gaussian
+timestep        0.001               # Exact timestep from paper (dt = 0.005)
+velocity        all create 2400 ${seedV} mom yes rot yes dist gaussian
 
-# --- 4.1 Quick cool from gas phase
-# Tdamp = 100 * dt = 0.5
-fix             initial_cool all nvt temp 6000.0 3000.0 0.2
+fix             crystalization all nvt temp 2400.0 10.0 0.1
 fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
 
 # --- 5. Logging & Trajectory Output ---
@@ -53,12 +51,10 @@ log             ${outdir}/log.lammps
 dump            traj all custom 50000 ${outdir}/traj.lammpstrj id type x y z
 dump_modify     traj sort id
 
-run 			100000
+comm_style 		tiled
+fix 			bal all balance 50000 1.05 rcb
 
-unfix 			initial_cool
-
-# --- 4.2 Crystalization 3000K -> 300K
-fix             crystalization all nvt temp 3000.0 300.0 0.2
+restart         5000000 ${outdir}/restart.a ${outdir}/restart.b
 
 run             ${nsteps}
 

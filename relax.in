@@ -1,0 +1,41 @@
+# ============================================================================
+# 1. INITIALIZATION
+# ============================================================================
+units           metal               # Change to 'real', 'lj', etc. as needed
+dimension       3
+boundary        p p p               # Periodic boundary conditions
+atom_style      atomic              # Match the style used in your data file
+
+# ============================================================================
+# 2. LOAD SYSTEM & DEFINE FORCE FIELD
+# ============================================================================
+# Read configuration previously saved with 'write_data'
+read_data       ${system}
+
+# --- 3. Tabulated Oscillatory Pair Potential (EOPP) ---
+pair_style      table linear  751
+pair_coeff      1 1 table.eopp EOPP_AsAs 7.80
+pair_coeff      2 2 table.eopp EOPP_GaGa 7.80
+pair_coeff      1 2 table.eopp EOPP_GaAs 4.86
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+
+reset_timestep  0
+timestep        0.001               # 1 fs for 'metal' units (use 1.0 for 'real')
+
+# Equilibrate temperature using Nose-Hoover thermostat
+fix             equil all nvt temp 10.0 10.0 0.1
+
+compute         myMSD all msd com yes
+
+# Output components of MSD to a text file every 100 steps:
+# c_myMSD[1] = dx^2, c_myMSD[2] = dy^2, c_myMSD[3] = dz^2, c_myMSD[4] = total MSD
+fix             msdOut all ave/time 1 1 100 c_myMSD[1] c_myMSD[2] c_myMSD[3] c_myMSD[4]
+
+# Also print total MSD in the standard log file output
+thermo          500
+thermo_style    custom step temp pe etotal press c_myMSD[4]
+
+run             100000               # Run 50 ps production
