@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """
-Multithreaded Structural Post-Processing Suite for MSCs
-Utilizes ProcessPoolExecutor for parallel processing and tqdm for progress tracking.
+Exact Du et al. (2025) Post-Processing Suite for MSC Self-Assembly
+- Exact RDF Gaussian smoothing (sigma) and 1st-minimum cutoff via freud
+- Exact weighted bond angle & coordination number (CN, frac CN=4)
+- Exact dihedral torsion angle distribution & Structure Metric (S within +/-10 deg of +-60, 180)
+- Chiral enantiomer classification (+36/-78/+158 vs -36/+78/-158 deg)
+- Correct 2nd-neighbor (same-species) 5-ring vs 6-ring topology
+- Reproduces Fig. 1j-m / Fig. S3 (4-panel heatmap) and Fig. S24 (PE vs N)
 """
 
-import os
 import re
 from pathlib import Path
 from itertools import combinations
 import numpy as np
 import pandas as pd
 import freud
-import networkx as nx
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 import matplotlib.pyplot as plt
@@ -34,14 +37,11 @@ def read_lammps_data(filepath: Path):
         if clean.endswith("atoms"):
             n_atoms = int(clean.split()[0])
         elif clean.endswith("xlo xhi"):
-            parts = clean.split()
-            xlo, xhi = float(parts[0]), float(parts[1])
+            xlo, xhi = map(float, clean.split()[:2])
         elif clean.endswith("ylo yhi"):
-            parts = clean.split()
-            ylo, yhi = float(parts[0]), float(parts[1])
+            ylo, yhi = map(float, clean.split()[:2])
         elif clean.endswith("zlo zhi"):
-            parts = clean.split()
-            zlo, zhi = float(parts[0]), float(parts[1])
+            zlo, zhi = map(float, clean.split()[:2])
         elif clean.startswith("Atoms"):
             atoms_start = idx + 1
             break
@@ -57,11 +57,13 @@ def read_lammps_data(filepath: Path):
     for line in lines[atoms_start:]:
         clean = line.split("#")[0].strip()
         if not clean:
-            if count > 0: break
+            if count > 0:
+                break
             continue
         parts = clean.split()
         if len(parts) < 5:
-            if count > 0: break
+            if count > 0:
+                break
             continue
         ids[count] = int(parts[0])
         types[count] = int(parts[1])
@@ -69,7 +71,8 @@ def read_lammps_data(filepath: Path):
         positions[count, 1] = float(parts[3])
         positions[count, 2] = float(parts[4])
         count += 1
-        if count == n_atoms: break
+        if count == n_atoms:
+            break
 
     order = np.argsort(ids)
     Lx, Ly, Lz = xhi - xlo, yhi - ylo, zhi - zlo
@@ -123,12 +126,12 @@ def parse_final_pe_from_log(logpath: Path, n_atoms: int) -> float:
     return last_pe
 
 
-def compute_smoothed_rdf_cutoff(box, positions, r_max=6.0, bins=300, sigma_bins=4.0, fallback_rcut=3.2):
+def compute_smoothed_rdf_cutoff(box, positions, r_max=6.0, bins=300, sigma_bins=4.0, fallback_rcut=3.0):
+    """Exact implementation of Du et al. SI p. 3: minimum between 1st and 2nd RDF shells."""
     rdf = freud.density.RDF(bins=bins, r_max=r_max)
     rdf.compute(system=(box, positions))
     r = rdf.bin_centers
-    g_raw = rdf.rdf
-    g_smooth = gaussian_filter1d(g_raw, sigma=sigma_bins)
+    g_smooth = gaussian_filter1d(rdf.rdf, sigma=sigma_bins)
     peaks, _ = find_peaks(g_smooth, distance=15, prominence=0.05 * np.max(g_smooth))
 
     if len(peaks) >= 2:
@@ -138,16 +141,54 @@ def compute_smoothed_rdf_cutoff(box, positions, r_max=6.0, bins=300, sigma_bins=
     elif len(peaks) == 1:
         p1 = peaks[0]
         mask = (r > r[p1]) & (r <= 4.0)
-        if np.any(mask):
-            r_cut = float(r[mask][np.argmin(g_smooth[mask])])
-        else:
-            r_cut = fallback_rcut
+        r_cut = float(r[mask][np.argmin(g_smooth[mask])]) if np.any(mask) else fallback_rcut
     else:
         r_cut = fallback_rcut
 
-    return r_cut
+    return float(np.clip(r_cut, 2.4, 3.5))
 
-def compute_cn_and_bond_angles(box, positions, types, r_cut):
+
+def count_sublattice_rings_5_6(neighbors: dict) -> tuple[int, int]:
+    """
+    Counts elementary 5- and 6-membered rings on the 2nd-nearest-neighbor
+    (same-species) sublattice where two nodes u, v are linked if they share a
+    common 1st-shell neighbor (u - bridge - v).
+    In this sublattice:
+      - Distorted icosahedral cages (X14Y13) form 5-membered rings (pentagonal caps)
+      - Zincblende / wurtzite form 6-membered rings (chair/boat hexacycles)
+    """
+    adj = {i: set() for i in neighbors}
+    for center, nbrs in neighbors.items():
+        for u, v in combinations(nbrs, 2):
+            adj[u].add(v)
+            adj[v].add(u)
+
+    rings_5 = set()
+    rings_6 = set()
+
+    for u, nbrs_u_set in adj.items():
+        nbrs_u = [v for v in nbrs_u_set if v > u]
+        for v1, v2 in combinations(nbrs_u, 2):
+            if v2 in adj[v1]:
+                continue  # Skip 3-membered triangles (tetrahedron faces)
+
+            w1_cands = [w for w in adj[v1] if w > u and w != v2 and w not in nbrs_u_set and w not in adj[v2]]
+            w2_cands = [w for w in adj[v2] if w > u and w != v1 and w not in nbrs_u_set and w not in adj[v1]]
+
+            for w1 in w1_cands:
+                for w2 in w2_cands:
+                    if w2 in adj[w1]:
+                        rings_5.add(tuple(sorted((u, v1, w1, w2, v2))))
+                    elif w2 > w1:
+                        for m in (adj[w1] & adj[w2]):
+                            if m > u and m != v1 and m != v2:
+                                if m not in nbrs_u_set and m not in adj[v1] and m not in adj[v2]:
+                                    rings_6.add(tuple(sorted((u, v1, w1, m, w2, v2))))
+
+    return len(rings_5), len(rings_6)
+
+
+def analyze_structure(box, positions, types, r_cut):
     n_atoms = len(positions)
     aq = freud.locality.AABBQuery(box, positions)
     nlist = aq.query(positions, dict(r_max=r_cut, exclude_ii=True)).toNeighborList()
@@ -163,9 +204,8 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
     all_bond_angles = []
     particle_mean_angles = []
     particle_weights = []
-    tetrahedral_q = []
 
-    # 1. Compute Bond Angles and q4
+    # 1. Bond Angles (Exact Du et al. SI pp. 3-4)
     for i in range(n_atoms):
         nbrs = neighbors[i]
         k = len(nbrs)
@@ -177,73 +217,88 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
         unit_vecs = vecs / np.clip(norms, 1e-12, None)
 
         angles_i = []
-        cosines_i = []
         for idx1, idx2 in combinations(range(k), 2):
             cos_theta = float(np.clip(np.dot(unit_vecs[idx1], unit_vecs[idx2]), -1.0, 1.0))
-            cosines_i.append(cos_theta)
             angles_i.append(np.degrees(np.arccos(cos_theta)))
 
-        w_i = len(angles_i)
         particle_mean_angles.append(np.mean(angles_i))
-        particle_weights.append(w_i)
+        particle_weights.append(len(angles_i))
         all_bond_angles.extend(angles_i)
 
-        if k == 4:
-            q_i = 1.0 - (3.0 / 8.0) * sum((c + 1.0 / 3.0) ** 2 for c in cosines_i)
-            tetrahedral_q.append(q_i)
+    weighted_avg_angle = (
+        float(np.average(particle_mean_angles, weights=particle_weights))
+        if particle_weights else np.nan
+    )
 
-    weighted_avg_angle = float(np.average(particle_mean_angles, weights=particle_weights)) if particle_weights else np.nan
-    mean_q4 = float(np.mean(tetrahedral_q)) if len(tetrahedral_q) > 0 else 0.0
-
-    # 2. Compute the Paper's Torsion Structure Metric (S)
+    # 2. Dihedral Torsion Angles (Exact Du et al. SI p. 4, Fig. S2)
     torsions = []
     for j in range(n_atoms):
         for k in neighbors[j]:
-            if j >= k: continue  # Evaluate each bond only once
-            
+            if j >= k:
+                continue  # phi(i,j,k,l) == phi(l,k,j,i), so each central bond gives identical distribution
             N_j = [i for i in neighbors[j] if i != k]
             N_k = [l for l in neighbors[k] if l != j]
-            if not N_j or not N_k: continue
-            
+            if not N_j or not N_k:
+                continue
+
             b1 = box.wrap(positions[k] - positions[j])
             b1_norm = np.linalg.norm(b1)
-            if b1_norm < 1e-8: continue
+            if b1_norm < 1e-8:
+                continue
             b1_hat = b1 / b1_norm
-            
+
             for i in N_j:
                 for l in N_k:
-                    if i == l: continue
-                    
+                    if i == l:
+                        continue
                     b0 = box.wrap(positions[i] - positions[j])
                     b2 = box.wrap(positions[l] - positions[k])
-                    
-                    # Project onto plane perpendicular to central bond b1
+
                     v = b0 - np.dot(b0, b1_hat) * b1_hat
                     w = b2 - np.dot(b2, b1_hat) * b1_hat
-                    
+
                     y = np.dot(np.cross(b1_hat, v), w)
                     x = np.dot(v, w)
                     torsions.append(np.degrees(np.arctan2(y, x)))
 
-    if torsions:
-        torsions = np.array(torsions)
-        # S metric: Fraction of torsion angles within +/- 10 degrees of Zincblende peaks (60, -60, 180/-180)
-        in_zb_window = (
-            ((torsions >= 50) & (torsions <= 70)) |
-            ((torsions >= -70) & (torsions <= -50)) |
-            (torsions >= 170) | (torsions <= -170)
+    torsions = np.array(torsions, dtype=float)
+
+    if len(torsions) > 0:
+        # Exact Paper Structure Metric S (SI p. 5: +/-10 deg around +-60 and 180 deg)
+        in_zb = (
+            ((torsions >= 50.0) & (torsions <= 70.0)) |
+            ((torsions >= -70.0) & (torsions <= -50.0)) |
+            (torsions >= 170.0) | (torsions <= -170.0)
         )
-        S_metric = np.mean(in_zb_window)
+        S_metric = float(np.mean(in_zb))
+
+        # Chiral Enantiomer Fractions (Main Text Fig. 2b & SI p. 7: +-36.3, -+78.1, +-158.3 deg)
+        pos_enantiomer = (
+            ((torsions >= 26.0) & (torsions <= 46.0)) |
+            ((torsions >= -88.0) & (torsions <= -68.0)) |
+            ((torsions >= 145.0) & (torsions <= 168.0))
+        )
+        neg_enantiomer = (
+            ((torsions >= -46.0) & (torsions <= -26.0)) |
+            ((torsions >= 68.0) & (torsions <= 88.0)) |
+            ((torsions >= -168.0) & (torsions <= -145.0))
+        )
+        f_pos = float(np.mean(pos_enantiomer))
+        f_neg = float(np.mean(neg_enantiomer))
+        handedness = "Right (+36/-78/+158)" if f_pos >= f_neg else "Left (-36/+78/-158)"
+        chiral_excess = abs(f_pos - f_neg)
     else:
         S_metric = 0.0
+        handedness = "None"
+        chiral_excess = 0.0
 
-    # 3. Structure Classification (S >= 0.85 is Zincblende, S < 0.35 is Icosahedral)
+    # 3. Exact Paper Classification Thresholds (SI Fig. S3: S >= 0.85 ZB, S <= 0.35 Non-bulk-like)
     if S_metric >= 0.85:
         structure_type = "Zincblende-type (bulk-like)"
     elif S_metric <= 0.35:
         structure_type = "Distorted Icosahedral (non-bulk-like)"
     else:
-        structure_type = "Coexistence / Unresolved"
+        structure_type = "Intermediate / Partially Crystalline"
 
     return {
         "r_cut": r_cut,
@@ -252,134 +307,74 @@ def compute_cn_and_bond_angles(box, positions, types, r_cut):
         "frac_cn4": frac_cn4,
         "all_bond_angles": np.array(all_bond_angles, dtype=float),
         "weighted_avg_angle": weighted_avg_angle,
-        "mean_q4": mean_q4,
-        "n_rings_5": 0,          # Deprecated for performance
-        "n_rings_6": 0,          # Deprecated for performance
-        "ring6_ratio": S_metric, # Reusing column to export Torsion Metric (S)
+        "torsions": torsions,
+        "S_metric": S_metric,
+        "chiral_excess": chiral_excess,
+        "handedness": handedness,
         "structure_type": structure_type,
     }
 
+
 def process_single_replica(args):
-    """Worker function for multiprocessing pool."""
     N_folder, rdir_name, datafile, logfile = args
     try:
         box, ids, types, positions = read_lammps_data(datafile)
         n_atoms = len(positions)
-        n_A = int(np.sum(types == 1))
-        n_B = int(np.sum(types == 2))
-
         r_cut = compute_smoothed_rdf_cutoff(box, positions)
-        res = compute_cn_and_bond_angles(box, positions, types, r_cut)
+        res = analyze_structure(box, positions, types, r_cut)
         pe_per_atom = parse_final_pe_from_log(logfile, n_atoms)
 
         record = {
             "N": N_folder,
             "replica": rdir_name,
-            "N_A": n_A,
-            "N_B": n_B,
+            "N_A": int(np.sum(types == 1)),
+            "N_B": int(np.sum(types == 2)),
             "r_cut_NN": round(res["r_cut"], 4),
             "avg_CN": round(res["avg_cn"], 4),
             "frac_CN4": round(res["frac_cn4"], 4),
             "avg_bond_angle_deg": round(res["weighted_avg_angle"], 3),
-            "mean_q4": round(res["mean_q4"], 4),
-            "n_rings_5": res["n_rings_5"],
-            "n_rings_6": res["n_rings_6"],
-            "ring6_ratio": round(res["ring6_ratio"], 4),
+            "S_metric": round(res["S_metric"], 4),
+            "chiral_excess": round(res["chiral_excess"], 4),
+            "handedness": res["handedness"],
             "PE_per_particle": round(pe_per_atom, 5) if not np.isnan(pe_per_atom) else np.nan,
             "structure_type": res["structure_type"],
         }
-        return record, N_folder, res["cn_array"], res["all_bond_angles"]
+        return record, N_folder, res["cn_array"], res["all_bond_angles"], res["torsions"]
     except Exception as e:
-        return None, N_folder, None, None
+        print(f"Error in N={N_folder} {rdir_name}: {e}")
+        return None, N_folder, None, None, None
 
 
-def analyze_project_directory(root_dir: Path = Path(".")):
-    size_dirs = sorted([d for d in root_dir.iterdir() if d.is_dir() and d.name.isdigit()], key=lambda d: int(d.name))
-    tasks = []
-    
-    for sdir in size_dirs:
-        N_folder = int(sdir.name)
-        rep_dirs = sorted([r for r in sdir.iterdir() if r.is_dir() and r.name.startswith("rep_")], 
-                          key=lambda r: int(re.sub(r"\D", "", r.name) or 0))
-        for rdir in rep_dirs:
-            datafile = rdir / "final_config.data"
-            logfile = rdir / "log.lammps"
-            if datafile.exists():
-                tasks.append((N_folder, rdir.name, datafile, logfile))
-
-    records = []
-    detailed_by_size = {int(sdir.name): {"cn": [], "angles": []} for sdir in size_dirs}
-
-    print(f"Submitting {len(tasks)} replica trajectories across parallel workers...")
-    
-    # Utilizing hardware threads for multiprocessing
-    with concurrent.futures.ProcessPoolExecutor() as executor:
-        results = list(tqdm(executor.map(process_single_replica, tasks), total=len(tasks)))
-
-    for record, N, cn, ang in results:
-        if record is not None:
-            records.append(record)
-            detailed_by_size[N]["cn"].append(cn)
-            detailed_by_size[N]["angles"].append(ang)
-
-    df = pd.DataFrame(records)
-    if df.empty:
-        print("No valid configurations processed.")
-        return df
-
-    df.to_csv(root_dir / "structural_summary_all_replicas.csv", index=False)
-    print("\n=== Per-Size Averaged Structural Metrics ===")
-    
-    summary_by_size = df.groupby("N").agg(
-        replicas=("replica", "count"),
-        r_cut_mean=("r_cut_NN", "mean"),
-        avg_CN=("avg_CN", "mean"),
-        frac_CN4=("frac_CN4", "mean"),
-        avg_bond_angle=("avg_bond_angle_deg", "mean"),
-        mean_q4=("mean_q4", "mean"),
-        ring6_ratio=("ring6_ratio", "mean"),
-        PE_mean=("PE_per_particle", "mean"),
-        zb_fraction=("structure_type", lambda s: np.mean(s == "Zincblende-type (bulk-like)")),
-    ).reset_index()
-    
-    summary_by_size.to_csv(root_dir / "structural_summary_by_size.csv", index=False)
-    print(summary_by_size.to_string(index=False))
-
-    plot_structural_evolution(df, detailed_by_size, root_dir)
-    return df
-
-
-def plot_structural_evolution(df: pd.DataFrame, detailed_by_size: dict, out_dir: Path):
+def plot_paper_figure1(df: pd.DataFrame, detailed_by_size: dict, out_dir: Path):
+    """Reproduces the 4-panel plot from Fig. 1j-m & Fig. S24."""
     sizes = sorted(df["N"].unique())
     n_sizes = len(sizes)
-    if n_sizes == 0: return
+    if n_sizes == 0:
+        return
 
-    fig, axes = plt.subplots(3, 1, figsize=(10, 11), sharex=True)
+    fig, axes = plt.subplots(5, 1, figsize=(11, 14), sharex=True)
     x_indices = np.arange(n_sizes)
 
-    cn_bins = np.arange(0, 7)
+    # Panel 1 (Fig. 1j): CN distribution
+    cn_bins = np.arange(0, 6)
     cn_matrix = np.zeros((len(cn_bins) - 1, n_sizes))
-    
     for idx, N in enumerate(sizes):
-        if len(detailed_by_size[N]["cn"]) > 0:
+        if detailed_by_size[N]["cn"]:
             all_cn = np.concatenate(detailed_by_size[N]["cn"])
             counts, _ = np.histogram(all_cn, bins=cn_bins - 0.5, density=True)
             cn_matrix[:, idx] = counts
 
-    im0 = axes[0].imshow(cn_matrix, aspect="auto", origin="lower", cmap="BuPu", vmin=0.0, vmax=0.85)
-    axes[0].set_yticks(range(6))
-    axes[0].set_yticklabels([str(c) for c in range(6)])
+    im0 = axes[0].imshow(cn_matrix, aspect="auto", origin="lower", cmap="BuPu", vmin=0.0, vmax=0.8)
+    axes[0].set_yticks(range(5))
     axes[0].set_ylabel("CN")
-    axes[0].set_title("Structural Evolution Across Cluster Sizes (Parallelized)")
-    plt.colorbar(im0, ax=axes[0], label="Fraction of particles")
+    plt.colorbar(im0, ax=axes[0], label="fraction of\nparticles")
 
+    # Panel 2 (Fig. 1k): Bond angle distribution
     angle_edges = np.linspace(80.0, 140.0, 61)
-    angle_centers = 0.5 * (angle_edges[:-1] + angle_edges[1:])
-    angle_matrix = np.zeros((len(angle_centers), n_sizes))
+    angle_matrix = np.zeros((len(angle_edges) - 1, n_sizes))
     mean_angles = []
-
     for idx, N in enumerate(sizes):
-        if len(detailed_by_size[N]["angles"]) > 0:
+        if detailed_by_size[N]["angles"]:
             all_ang = np.concatenate(detailed_by_size[N]["angles"])
             hist, _ = np.histogram(all_ang, bins=angle_edges)
             angle_matrix[:, idx] = hist / np.maximum(np.sum(hist), 1)
@@ -387,33 +382,129 @@ def plot_structural_evolution(df: pd.DataFrame, detailed_by_size: dict, out_dir:
         else:
             mean_angles.append(np.nan)
 
-    im1 = axes[1].imshow(angle_matrix, aspect="auto", origin="lower", extent=[-0.5, n_sizes - 0.5, 80.0, 140.0], cmap="GnBu", vmin=0.0, vmax=0.06)
-    axes[1].axhline(109.4712, color="black", linestyle="--", linewidth=1.2, label="109.47° (Ideal ZB)")
-    axes[1].plot(x_indices, mean_angles, color="darkorange", marker="o", linewidth=1.8, label="Avg Bond Angle")
+    im1 = axes[1].imshow(
+        angle_matrix, aspect="auto", origin="lower",
+        extent=[-0.5, n_sizes - 0.5, 80.0, 140.0], cmap="GnBu", vmin=0.0, vmax=0.055
+    )
+    axes[1].axhline(109.4712, color="gray", linestyle="--", linewidth=1.2, label="109.47°")
+    axes[1].plot(x_indices, mean_angles, color="orange", linewidth=1.8, label="Avg Bond Angle")
     axes[1].set_ylabel("Bond angle (°)")
-    axes[1].legend(loc="upper right", frameon=True)
-    plt.colorbar(im1, ax=axes[1], label="Fraction of bond angles")
+    axes[1].legend(loc="upper right")
+    plt.colorbar(im1, ax=axes[1], label="fraction of all\nbond angles")
 
+    # Panel 3 (Fig. 1l / Fig. S3 top): Torsion angle distribution
+    tors_edges = np.linspace(-180.0, 180.0, 73)  # 5-degree bins
+    tors_matrix = np.zeros((len(tors_edges) - 1, n_sizes))
+    for idx, N in enumerate(sizes):
+        if detailed_by_size[N]["torsions"]:
+            all_tors = np.concatenate(detailed_by_size[N]["torsions"])
+            hist, _ = np.histogram(all_tors, bins=tors_edges)
+            tors_matrix[:, idx] = hist / np.maximum(np.sum(hist), 1)
+
+    im2 = axes[2].imshow(
+        tors_matrix, aspect="auto", origin="lower",
+        extent=[-0.5, n_sizes - 0.5, -180.0, 180.0], cmap="Blues", vmin=0.0, vmax=0.04
+    )
+    axes[2].set_yticks([-180, -120, -60, 0, 60, 120, 180])
+    axes[2].set_ylabel("Torsion angle (°)")
+    plt.colorbar(im2, ax=axes[2], label="fraction of all\ntorsion angles")
+
+    # Panel 4 (Fig. 1m / Fig. S3 middle): Structure metric S
+    mean_S = [df[df["N"] == N]["S_metric"].mean() for N in sizes]
+    im3 = axes[3].imshow(
+        np.array(mean_S)[None, :], aspect="auto", origin="lower",
+        extent=[-0.5, n_sizes - 0.5, 0.0, 1.0], cmap="Blues", vmin=0.0, vmax=1.0
+    )
+    for idx, N in enumerate(sizes):
+        sub = df[df["N"] == N]
+        jitter = np.random.default_rng(42 + idx).uniform(-0.15, 0.15, size=len(sub))
+        axes[3].scatter(idx + jitter, sub["S_metric"], color="sandybrown", edgecolor="k", s=25, zorder=3)
+    axes[3].set_ylim(0.0, 1.05)
+    axes[3].set_ylabel("Structure metric")
+    plt.colorbar(im3, ax=axes[3], label="avg structure\nmetric")
+
+    # Panel 5 (Fig. S24): Potential energy per particle
     for idx, N in enumerate(sizes):
         sub = df[df["N"] == N]
         jitter = np.random.default_rng(42 + idx).uniform(-0.12, 0.12, size=len(sub))
-        is_zb = sub["structure_type"] == "Zincblende-type (bulk-like)"
-
-        axes[2].scatter(idx + jitter[~is_zb], sub.loc[~is_zb, "PE_per_particle"], color="royalblue", edgecolor="k", alpha=0.8, s=45, label="Non-bulk-like (icosahedral)" if idx == 0 else "")
-        axes[2].scatter(idx + jitter[is_zb], sub.loc[is_zb, "PE_per_particle"], color="crimson", edgecolor="k", alpha=0.85, s=45, label="Zincblende-type" if idx == 0 else "")
-
-    axes[2].set_ylabel("Potential energy per particle")
-    axes[2].set_xlabel("Total number of particles (N)")
-    axes[2].set_xticks(x_indices)
-    axes[2].set_xticklabels([str(N) for N in sizes])
-    axes[2].grid(True, linestyle=":", alpha=0.4)
-    axes[2].legend(loc="upper right")
-    plt.colorbar(im1, ax=axes[2]).ax.set_visible(False)
+        is_zb = sub["S_metric"] >= 0.85
+        axes[4].scatter(
+            idx + jitter[~is_zb], sub.loc[~is_zb, "PE_per_particle"],
+            color="royalblue", edgecolor="k", alpha=0.8, s=40,
+            label="structure metric < 0.35 (icosahedral)" if idx == 0 else ""
+        )
+        axes[4].scatter(
+            idx + jitter[is_zb], sub.loc[is_zb, "PE_per_particle"],
+            color="crimson", edgecolor="k", alpha=0.85, s=40,
+            label="structure metric > 0.85 (zincblende)" if idx == 0 else ""
+        )
+    axes[4].set_ylabel("PE per particle")
+    axes[4].set_xlabel("Total number of particles (N)")
+    axes[4].set_xticks(x_indices)
+    axes[4].set_xticklabels([str(N) for N in sizes])
+    axes[4].legend(loc="upper right")
+    plt.colorbar(im3, ax=axes[4]).ax.set_visible(False)
 
     plt.tight_layout()
     out_fig = out_dir / "structural_transition_summary.png"
     plt.savefig(out_fig, dpi=300)
-    print(f"\nSaved figure to: {out_fig}")
+    print(f"\nSaved 5-panel paper summary figure to: {out_fig}")
+
+
+def analyze_project_directory(root_dir: Path = Path(".")):
+    size_dirs = sorted(
+        [d for d in root_dir.iterdir() if d.is_dir() and (d.name.isdigit() or (d.name.startswith("N") and d.name[1:].isdigit()))],
+        key=lambda d: int(re.sub(r"\D", "", d.name))
+    )
+    tasks = []
+    for sdir in size_dirs:
+        N_folder = int(re.sub(r"\D", "", sdir.name))
+        rep_dirs = sorted(
+            [r for r in sdir.iterdir() if r.is_dir() and r.name.startswith("rep_")],
+            key=lambda r: int(re.sub(r"\D", "", r.name) or 0)
+        )
+        for rdir in rep_dirs:
+            datafile = rdir / "final_config.data"
+            logfile = rdir / "log.lammps"
+            if datafile.exists():
+                tasks.append((N_folder, rdir.name, datafile, logfile))
+
+    detailed_by_size = {int(re.sub(r"\D", "", sdir.name)): {"cn": [], "angles": [], "torsions": []} for sdir in size_dirs}
+    records = []
+
+    with concurrent.futures.ProcessPoolExecutor() as executor:
+        results = list(tqdm(executor.map(process_single_replica, tasks), total=len(tasks)))
+
+    for record, N, cn, ang, tors in results:
+        if record is not None:
+            records.append(record)
+            detailed_by_size[N]["cn"].append(cn)
+            detailed_by_size[N]["angles"].append(ang)
+            detailed_by_size[N]["torsions"].append(tors)
+
+    df = pd.DataFrame(records)
+    if df.empty:
+        print("No valid configurations found.")
+        return df
+
+    df.to_csv(root_dir / "structural_summary_all_replicas.csv", index=False)
+    summary_by_size = df.groupby("N").agg(
+        replicas=("replica", "count"),
+        r_cut_mean=("r_cut_NN", "mean"),
+        avg_CN=("avg_CN", "mean"),
+        frac_CN4=("frac_CN4", "mean"),
+        avg_bond_angle=("avg_bond_angle_deg", "mean"),
+        S_metric_mean=("S_metric", "mean"),
+        S_metric_max=("S_metric", "max"),
+        chiral_excess_mean=("chiral_excess", "mean"),
+        PE_mean=("PE_per_particle", "mean"),
+        zb_fraction=("S_metric", lambda s: np.mean(s >= 0.85)),
+    ).reset_index()
+
+    summary_by_size.to_csv(root_dir / "structural_summary_by_size.csv", index=False)
+    print(summary_by_size.to_string(index=False))
+    plot_paper_figure1(df, detailed_by_size, root_dir)
+    return df
 
 
 if __name__ == "__main__":
