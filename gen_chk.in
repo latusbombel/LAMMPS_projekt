@@ -1,0 +1,40 @@
+# Builds CHK.restart: 1728 atoms as a liquid-density droplet in the production box
+units           metal
+atom_style      atomic
+boundary        p p p
+atom_modify     sort 1000 2.0
+
+# Same box as production: L = (1728/0.001)^(1/3) = 120 A
+region          simbox block -60 60 -60 60 -60 60
+create_box      2 simbox
+
+# Sphere r=22.5 A -> ~0.035 atoms/A^3 (liquid-like)
+region          drop sphere 0 0 0 22.5
+create_atoms    1 random 864 1001 drop overlap 2.1 maxtry 5000
+create_atoms    2 random 864 1002 drop overlap 2.1 maxtry 5000
+mass            1 74.9227
+mass            2 74.9227
+
+pair_style      table linear 2000
+pair_coeff      1 1 table.eopp EOPP_AsAs 9.00
+pair_coeff      2 2 table.eopp EOPP_GaGa 9.00
+pair_coeff      1 2 table.eopp EOPP_GaAs 9.00
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes one 3000 page 100000
+
+thermo          10000
+thermo_style    custom step temp pe ke etotal press
+
+# Relax random overlaps gently, then thermalise
+velocity        all create 1500.0 4928 mom yes rot yes dist gaussian
+fix             lim all nve/limit 0.05
+timestep        0.0001
+run             5000
+unfix           lim
+
+timestep        0.001
+fix             nvt all nvt temp 1500.0 1500.0 0.1
+run             100000
+
+write_restart   CHK.restart
