@@ -1,0 +1,16 @@
+ gcccore/11.2.0 loaded.
+ zlib/1.2.11-gcccore-11.2.0 loaded.
+ binutils/2.37-gcccore-11.2.0 loaded.
+ intel-compilers/2021.4.0 loaded.
+ numactl/2.0.14-gcccore-11.2.0 loaded.
+ ucx/1.11.2-gcccore-11.2.0 loaded.
+ impi/2021.4.0-intel-compilers-2021.4.0 loaded.
+ imkl/2021.4.0 loaded.
+ iimpi/2021b loaded.
+ imkl-fftw/2021.4.0-iimpi-2021b loaded.
+ intel/2021b loaded.
+ tbb/2020.3-gcccore-11.2.0 loaded.
+ nasm/2.15.05-gcccore-11.2.0 loaded.
+ libjpeg-turbo/2.0.6-gcccore-11.2.0 loaded.
+ gsl/2.7-intel-compilers-2021.4.0 loaded.
+ lammps/22jul2025_update1-intel-2021b loaded.
