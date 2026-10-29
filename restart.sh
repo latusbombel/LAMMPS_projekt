@@ -6,7 +6,7 @@
 #SBATCH --ntasks=20                  # 20 MPI tasks = 20 PT replicas
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=512M
-#SBATCH --time=24:00:00              # ~10-13h needed for remaining 35M steps
+#SBATCH --time=48:00:00              # ~10-13h needed for remaining 35M steps
 #SBATCH --output=slurm_cont_%j.out
 #SBATCH --error=slurm_cont_%j.err
 
