@@ -464,9 +464,13 @@ def analyze_project_directory(root_dir: Path = Path(".")):
             key=lambda r: int(re.sub(r"\D", "", r.name) or 0)
         )
         for rdir in rep_dirs:
-            datafile = rdir / "final_config.data"
-            logfile = rdir / "log.lammps"
-            if datafile.exists():
+            datafiles = list(rdir.glob("final_config*"))
+            logfiles = list(rdir.glob("log_cont.lammps*"))
+            # datafile = rdir / "final_config*"
+            # logfile = rdir / "log_cont.lammps*"
+            if datafiles:
+                datafile = datafiles[0]
+                logfile = logfiles[0] if logfiles else None
                 tasks.append((N_folder, rdir.name, datafile, logfile))
 
     detailed_by_size = {int(re.sub(r"\D", "", sdir.name)): {"cn": [], "angles": [], "torsions": []} for sdir in size_dirs}
