@@ -108,7 +108,7 @@ label           loop_nucleation
     unfix       cool_nuc
 
     # Stage checkpoint written every 5,000,000 steps
-    write_restart ${outdir}/${repdir}/checkpoint.stage_${istage}.restart
+    write_restart ${outdir}/${repdir}/checkpoint.2.restart
 
 next            istage
 jump            SELF loop_nucleation
