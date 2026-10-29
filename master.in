@@ -36,14 +36,14 @@ create_box      2 simbox
 create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
 create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
 
-mass            1 74.922
-mass            2 69.723
+mass            1 74.9227
+mass            2 74.9227
 
 # --- 3. Tabulated Oscillatory Pair Potential (EOPP) ---
 pair_style      table linear 751
-pair_coeff      1 1 table.eopp EOPP_AsAs 7.80
-pair_coeff      2 2 table.eopp EOPP_GaGa 7.80
-pair_coeff      1 2 table.eopp EOPP_GaAs 4.86
+pair_coeff      1 1 table.eopp EOPP_AsAs 9.00
+pair_coeff      2 2 table.eopp EOPP_GaGa 9.00
+pair_coeff      1 2 table.eopp EOPP_GaAs 9.00
 
 neighbor        2.0 bin
 neigh_modify    delay 5 every 1 check yes
