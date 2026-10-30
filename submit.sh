@@ -1,23 +1,30 @@
+# --- System & Run Parameters ---
+SIZES=(100 386 408 428 512 729 1000 1728 2744 4096 8000)
+CORES=(1   3   4   4   5   8   10   12   24   40   48)
+NUM_REPS=20
+NSTEPS=100000000                        # For test 10^5 for prod 10^8
+
+mkdir -p logs
+
+for i in "${!SIZES[@]}"; do
+    N=${SIZES[$i]}
+    NP=${CORES[$i]}
+    NA=$(( N / 2 ))
+    NB=$(( N - NA ))
+
+    sbatch <<EOF
 #!/bin/bash
-#SBATCH --job-name=EOPP_MC_1728
+#SBATCH --job-name=msc_N${N}
 #SBATCH --account=plgmnsealter-cpu
 #SBATCH --partition=plgrid
-#SBATCH --array=0-19                  # For full production change to: 0-19
+#SBATCH --output=logs/slurm_N${N}_%A_%a.out
+#SBATCH --array=1-${NUM_REPS}
 #SBATCH --nodes=1
-#SBATCH --ntasks=1                   # 1 MPI process per replica
-#SBATCH --cpus-per-task=12           # 12 OpenMP threads = 1 NUMA domain on Ares
-#SBATCH --mem-per-cpu=512M
-#SBATCH --time=48:00:00              # For full production change to: 72:00:00
-#SBATCH --output=slurm_%A_rep%a.out
-#SBATCH --error=slurm_%A_rep%a.err
+#SBATCH --ntasks=${NP}
+#SBATCH --cpus-per-task=1
+#SBATCH --time=72:00:00
 
 set -euo pipefail
-
-# --- System & Run Parameters ---
-NSTEPS=100000000                        # For full production change to: 100000000
-NA=864
-NB=864
-NTOT=$(( NA + NB ))
 
 REP=${SLURM_ARRAY_TASK_ID}
 REPDIR=$(printf "rep_%02d" "${REP}")
@@ -40,27 +47,6 @@ export OMP_PROC_BIND=close
 export OMP_PLACES=cores
 export KMP_BLOCKTIME=infinite
 
-# --- Automatic Stage-Checkpoint Detection ---
-READ_CHK=0
-START_STAGE=0
-CHK_FILE="none"
-
-if [[ -f "${OUTDIR}/${REPDIR}/checkpoint.${REP}.final.restart" ]]; then
-    echo "Replica ${REP} (${REPDIR}) already finished. Exiting."
-    exit 0
-fi
-
-for stg in $(seq 14 -1 0); do
-    CANDIDATE="${OUTDIR}/${REPDIR}/checkpoint.${REP}.stage_${stg}.restart"
-    if [[ -f "${CANDIDATE}" ]]; then
-        READ_CHK=1
-        START_STAGE=$(( stg + 1 ))
-        CHK_FILE="${CANDIDATE}"
-        echo "Resuming ${REPDIR} from stage checkpoint: ${CHK_FILE} (starting stage ${START_STAGE})"
-        break
-    fi
-done
-
 # --- Run LAMMPS with Intel MPI (-n 1) + OpenMP (-sf omp -pk omp) ---
 mpiexec -n 1 lmp_plgrid \
     -sf omp -pk omp ${OMP_NUM_THREADS} neigh yes \
@@ -73,6 +59,6 @@ mpiexec -n 1 lmp_plgrid \
     -var NB ${NB} \
     -var nsteps ${NSTEPS} \
     -var outdir "${OUTDIR}" \
-    -var read_chk ${READ_CHK} \
-    -var start_stage ${START_STAGE} \
-    -var chk_file "${CHK_FILE}"
+
+EOF
+done
