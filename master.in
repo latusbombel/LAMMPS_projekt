@@ -33,7 +33,7 @@ variable        seedV         equal 500000+${Ntot}*1000+${rep}
 variable        seedMC_base   equal 700000+${Ntot}*1000+${rep}
 
 # region          simbox block -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
-region 			drop sphere 0 0 0 ${L_half}
+region 			drop sphere 0 0 0 ${Lhalf}
 # create_box      2 simbox
 create_box      2 drop
 
@@ -65,7 +65,7 @@ thermo_modify   flush yes
 
 log             ${outdir}/${repdir}/log.lammps append
 
-dump            traj all custom 50000 ${outdir}/${repdir}/traj.${rep}.lammpstrj id type x y z
+dump            traj all custom 50000 ${outdir}/${repdir}/traj.lammpstrj id type x y z
 dump_modify     traj sort id append yes
 
 fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
