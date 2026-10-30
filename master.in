@@ -10,14 +10,14 @@ atom_modify     sort 1000 2.0
 
 # --- 1. Temperature Schedule ---
 variable        T_start       equal 3000.0
-variable        T_nuc_hi      equal 2600.0
-variable        T_nuc_lo      equal 1200.0
+variable        T_nuc_hi      equal 2800.0
+variable        T_nuc_lo      equal 1900.0
 variable        T_end         equal 300.0
 
-variable        n_nuc_stages  equal 14
+variable        n_nuc_stages  equal 18
 
-variable        steps_gas     equal round(0.15*${nsteps})
-variable        steps_nuc_tot equal round(0.70*${nsteps})
+variable        steps_gas     equal round(0.08*${nsteps})
+variable        steps_nuc_tot equal round(0.72*${nsteps})
 variable        steps_nuc_stg equal round(${steps_nuc_tot}/${n_nuc_stages})
 variable        steps_quench  equal ${nsteps}-${steps_gas}-(${n_nuc_stages}*${steps_nuc_stg})
 variable        dT_nuc        equal (${T_nuc_hi}-${T_nuc_lo})/${n_nuc_stages}
@@ -32,20 +32,26 @@ variable        seedB         equal 300000+${Ntot}*1000+${NB}*100+${rep}
 variable        seedV         equal 500000+${Ntot}*1000+${rep}
 variable        seedMC_base   equal 700000+${Ntot}*1000+${rep}
 
-region          simbox block -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
-create_box      2 simbox
+# region          simbox block -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
+region 			drop sphere 0 0 0 ${L_half}
+# create_box      2 simbox
+create_box      2 drop
 
-create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
-create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
+# create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
+# create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
+create_atoms    1 random ${NA} ${seedA} drop overlap 2.1 maxtry 5000
+create_atoms    2 random ${NB} ${seedB} drop overlap 2.1 maxtry 5000
+
+
 
 mass            1 74.9227
 mass            2 74.9227
 
 # --- 3. EOPP Potential ---
 pair_style      table linear 2000
-pair_coeff      1 1 table.eopp EOPP_AsAs 9.00
-pair_coeff      2 2 table.eopp EOPP_GaGa 9.00
-pair_coeff      1 2 table.eopp EOPP_GaAs 9.00
+pair_coeff      1 1 table.eopp EOPP_AsAs 8.40
+pair_coeff      2 2 table.eopp EOPP_GaGa 8.30
+pair_coeff      1 2 table.eopp EOPP_GaAs 5.20
 
 neighbor        2.0 bin
 neigh_modify    delay 10 every 2 check yes one 3000 page 100000
@@ -67,8 +73,8 @@ fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
 # Save a separate checkpoint every 5 million steps.
 restart         5000000 ${outdir}/${repdir}/restart.a ${outdir}/${repdir}/restart.b
 
-comm_style      tiled
-fix             bal all balance 50000 1.05 rcb
+# comm_style      tiled
+# fix             bal all balance 50000 1.05 rcb
 
 # Initial velocities
 velocity        all create ${T_start} ${seedV} mom yes rot yes dist gaussian
@@ -95,7 +101,7 @@ label           loop_nucleation
     variable    seedMC_stg equal ${seedMC_base}+1000*${istage}
 
     fix         cool_nuc all nvt temp ${T_hi} ${T_lo} 0.1
-    fix         mc_swap all atom/swap 500 10 ${seedMC_stg} ${T_mid} ke yes types 1 2
+    fix         mc_swap all atom/swap 250 25 ${seedMC_stg} ${T_mid} ke yes types 1 2
 
     run         ${steps_nuc_stg}
 

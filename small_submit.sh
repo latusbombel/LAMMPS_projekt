@@ -38,7 +38,7 @@ module load lammps/22jul2025_update1-intel-2021b
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 export OMP_PROC_BIND=close
 export OMP_PLACES=cores
-export KMP_BLOCKTIME=0
+export KMP_BLOCKTIME=infinite
 
 # --- Automatic Stage-Checkpoint Detection ---
 READ_CHK=0
