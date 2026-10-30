@@ -465,7 +465,7 @@ def analyze_project_directory(root_dir: Path = Path(".")):
         )
         for rdir in rep_dirs:
             datafiles = list(rdir.glob("final_config*"))
-            logfiles = list(rdir.glob("log_cont.lammps*"))
+            logfiles = list(rdir.glob("log.lammps*"))
             # datafile = rdir / "final_config*"
             # logfile = rdir / "log_cont.lammps*"
             if datafiles:

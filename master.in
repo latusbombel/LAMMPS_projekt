@@ -39,7 +39,7 @@ create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
 create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
 
 mass            1 74.9227
-mass            2 69.723
+mass            2 74.9227
 
 # --- 3. EOPP Potential ---
 pair_style      table linear 2000
@@ -65,7 +65,7 @@ dump_modify     traj sort id append yes
 fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
 
 # Save a separate checkpoint every 5 million steps.
-restart         5000000 ${outdir}/${repdir}/restart.${rep}.*
+restart         5000000 ${outdir}/${repdir}/restart.a ${outdir}/${repdir}/restart.b
 
 comm_style      tiled
 fix             bal all balance 50000 1.05 rcb

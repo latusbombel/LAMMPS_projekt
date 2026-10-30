@@ -2,19 +2,19 @@
 #SBATCH --job-name=EOPP_MC_1728
 #SBATCH --account=plgmnsealter-cpu
 #SBATCH --partition=plgrid
-#SBATCH --array=0-5                  # For full production change to: 0-19
+#SBATCH --array=0-19                  # For full production change to: 0-19
 #SBATCH --nodes=1
 #SBATCH --ntasks=1                   # 1 MPI process per replica
 #SBATCH --cpus-per-task=12           # 12 OpenMP threads = 1 NUMA domain on Ares
 #SBATCH --mem-per-cpu=512M
-#SBATCH --time=00:30:00              # For full production change to: 72:00:00
+#SBATCH --time=48:00:00              # For full production change to: 72:00:00
 #SBATCH --output=slurm_%A_rep%a.out
 #SBATCH --error=slurm_%A_rep%a.err
 
 set -euo pipefail
 
 # --- System & Run Parameters ---
-NSTEPS=100000                        # For full production change to: 100000000
+NSTEPS=100000000                        # For full production change to: 100000000
 NA=864
 NB=864
 NTOT=$(( NA + NB ))
