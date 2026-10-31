@@ -1,21 +1,201 @@
 N,replica,N_A,N_B,r_cut_NN,avg_CN,frac_CN4,avg_bond_angle_deg,S_metric,chiral_excess,handedness,PE_per_particle,structure_type
-1728,rep_00,864,864,2.89,3.5336,0.6001,108.633,0.2312,0.088,Left (-36/+78/-158),-4.09589,Distorted Icosahedral (non-bulk-like)
-1728,rep_01,864,864,2.85,3.6169,0.6927,109.081,0.6907,0.0167,Right (+36/-78/+158),-4.4123,Intermediate / Partially Crystalline
-1728,rep_02,864,864,2.89,3.5822,0.6186,108.65,0.2714,0.043,Right (+36/-78/+158),-4.15635,Distorted Icosahedral (non-bulk-like)
-1728,rep_03,864,864,2.91,3.5961,0.7234,109.465,0.8874,0.0008,Right (+36/-78/+158),-4.50556,Zincblende-type (bulk-like)
-1728,rep_04,864,864,2.87,3.6169,0.5926,108.565,0.2071,0.0085,Right (+36/-78/+158),-4.186,Distorted Icosahedral (non-bulk-like)
-1728,rep_05,864,864,2.87,3.6377,0.6019,108.218,0.225,0.0788,Right (+36/-78/+158),-4.20435,Distorted Icosahedral (non-bulk-like)
-1728,rep_06,864,864,2.87,3.5289,0.6088,108.793,0.258,0.1003,Right (+36/-78/+158),-4.12708,Distorted Icosahedral (non-bulk-like)
-1728,rep_07,864,864,2.91,3.6551,0.6186,108.307,0.2402,0.0009,Right (+36/-78/+158),-4.20617,Distorted Icosahedral (non-bulk-like)
-1728,rep_08,864,864,2.83,3.5822,0.6539,109.106,0.4613,0.0358,Right (+36/-78/+158),-4.27847,Intermediate / Partially Crystalline
-1728,rep_09,864,864,2.83,3.5706,0.6291,108.975,0.246,0.1264,Right (+36/-78/+158),-4.18867,Distorted Icosahedral (non-bulk-like)
-1728,rep_10,864,864,2.85,3.5949,0.6157,108.672,0.3326,0.0341,Right (+36/-78/+158),-4.19133,Distorted Icosahedral (non-bulk-like)
-1728,rep_11,864,864,2.85,3.5764,0.6088,108.684,0.2145,0.0472,Right (+36/-78/+158),-4.16195,Distorted Icosahedral (non-bulk-like)
-1728,rep_12,864,864,2.83,3.5648,0.6134,108.823,0.2822,0.0473,Left (-36/+78/-158),-4.18338,Distorted Icosahedral (non-bulk-like)
-1728,rep_13,864,864,2.89,3.6551,0.6638,108.55,0.6105,0.0149,Right (+36/-78/+158),-4.38252,Intermediate / Partially Crystalline
-1728,rep_14,864,864,2.85,3.5938,0.6163,108.55,0.2713,0.0314,Left (-36/+78/-158),-4.16957,Distorted Icosahedral (non-bulk-like)
-1728,rep_15,864,864,2.91,3.6343,0.6071,108.331,0.2301,0.0555,Left (-36/+78/-158),-4.20832,Distorted Icosahedral (non-bulk-like)
-1728,rep_16,864,864,2.89,3.5752,0.592,108.597,0.2085,0.0363,Left (-36/+78/-158),-4.16016,Distorted Icosahedral (non-bulk-like)
-1728,rep_17,864,864,2.87,3.5613,0.6221,108.825,0.2394,0.004,Left (-36/+78/-158),-4.17086,Distorted Icosahedral (non-bulk-like)
-1728,rep_18,864,864,2.89,3.588,0.7286,109.471,0.9091,0.0005,Left (-36/+78/-158),-4.53744,Zincblende-type (bulk-like)
-1728,rep_19,864,864,2.83,3.5856,0.6181,108.771,0.3091,0.0101,Left (-36/+78/-158),-4.18381,Distorted Icosahedral (non-bulk-like)
+100,rep_00,50,50,2.93,3.12,0.47,109.132,0.1224,0.6552,Left (-36/+78/-158),-3.28248,Distorted Icosahedral (non-bulk-like)
+100,rep_01,50,50,2.87,2.9,0.47,109.752,0.1337,0.5953,Right (+36/-78/+158),-3.23426,Distorted Icosahedral (non-bulk-like)
+100,rep_02,50,50,2.91,2.9,0.42,109.891,0.1646,0.5366,Left (-36/+78/-158),-3.24207,Distorted Icosahedral (non-bulk-like)
+100,rep_03,50,50,2.87,2.96,0.46,109.765,0.141,0.6122,Right (+36/-78/+158),-3.27071,Distorted Icosahedral (non-bulk-like)
+100,rep_04,50,50,2.93,3.06,0.46,109.745,0.1456,0.5858,Left (-36/+78/-158),-3.27358,Distorted Icosahedral (non-bulk-like)
+100,rep_05,50,50,2.91,2.92,0.44,110.115,0.1423,0.6071,Left (-36/+78/-158),-3.23441,Distorted Icosahedral (non-bulk-like)
+100,rep_06,50,50,2.91,2.74,0.44,110.143,0.1754,0.5563,Right (+36/-78/+158),-3.20339,Distorted Icosahedral (non-bulk-like)
+100,rep_07,50,50,3.19,3.0,0.47,109.436,0.1603,0.4521,Left (-36/+78/-158),-3.28151,Distorted Icosahedral (non-bulk-like)
+100,rep_08,50,50,2.91,3.04,0.48,108.757,0.134,0.6002,Right (+36/-78/+158),-3.27695,Distorted Icosahedral (non-bulk-like)
+100,rep_09,50,50,2.91,3.02,0.47,109.688,0.1665,0.5844,Right (+36/-78/+158),-3.2818,Distorted Icosahedral (non-bulk-like)
+100,rep_10,50,50,2.95,2.92,0.41,109.548,0.1505,0.4668,Right (+36/-78/+158),-3.2524,Distorted Icosahedral (non-bulk-like)
+100,rep_11,50,50,2.89,2.98,0.44,109.784,0.1549,0.5657,Right (+36/-78/+158),-3.24812,Distorted Icosahedral (non-bulk-like)
+100,rep_12,50,50,2.91,2.98,0.49,109.928,0.1502,0.5681,Right (+36/-78/+158),-3.25458,Distorted Icosahedral (non-bulk-like)
+100,rep_13,50,50,2.87,2.86,0.45,109.904,0.1757,0.4931,Left (-36/+78/-158),-3.23985,Distorted Icosahedral (non-bulk-like)
+100,rep_14,50,50,2.87,2.96,0.47,109.488,0.1564,0.5939,Left (-36/+78/-158),-3.27671,Distorted Icosahedral (non-bulk-like)
+100,rep_15,50,50,2.87,3.0,0.45,109.886,0.1475,0.5634,Right (+36/-78/+158),-3.26904,Distorted Icosahedral (non-bulk-like)
+100,rep_16,50,50,2.89,3.02,0.42,109.051,0.1367,0.5233,Right (+36/-78/+158),-3.26108,Distorted Icosahedral (non-bulk-like)
+100,rep_17,50,50,2.87,3.08,0.47,109.733,0.1516,0.5931,Right (+36/-78/+158),-3.29124,Distorted Icosahedral (non-bulk-like)
+100,rep_18,50,50,2.89,2.88,0.42,110.405,0.1476,0.5459,Left (-36/+78/-158),-3.23072,Distorted Icosahedral (non-bulk-like)
+100,rep_19,50,50,2.93,3.0,0.47,109.522,0.1263,0.5956,Right (+36/-78/+158),-3.28583,Distorted Icosahedral (non-bulk-like)
+386,rep_00,193,193,2.91,3.3316,0.5674,109.009,0.1498,0.4348,Right (+36/-78/+158),-3.85753,Distorted Icosahedral (non-bulk-like)
+386,rep_01,193,193,2.83,3.3264,0.5725,109.252,0.2394,0.2414,Right (+36/-78/+158),-3.85704,Distorted Icosahedral (non-bulk-like)
+386,rep_02,193,193,2.81,3.3627,0.5699,109.407,0.3639,0.0652,Right (+36/-78/+158),-3.85403,Intermediate / Partially Crystalline
+386,rep_03,193,193,2.83,3.3938,0.601,109.37,0.9308,0.0011,Right (+36/-78/+158),-4.04459,Zincblende-type (bulk-like)
+386,rep_04,193,193,2.99,3.3316,0.5596,108.78,0.1669,0.0629,Left (-36/+78/-158),-3.84869,Distorted Icosahedral (non-bulk-like)
+386,rep_05,193,193,2.85,3.342,0.5751,109.121,0.1971,0.2901,Left (-36/+78/-158),-3.85801,Distorted Icosahedral (non-bulk-like)
+386,rep_06,193,193,2.85,3.399,0.5751,108.891,0.2259,0.2368,Left (-36/+78/-158),-3.87009,Distorted Icosahedral (non-bulk-like)
+386,rep_07,193,193,2.99,3.3368,0.5829,109.415,0.1732,0.3397,Left (-36/+78/-158),-3.87061,Distorted Icosahedral (non-bulk-like)
+386,rep_08,193,193,2.99,3.3264,0.5544,109.059,0.1493,0.4409,Left (-36/+78/-158),-3.86595,Distorted Icosahedral (non-bulk-like)
+386,rep_09,193,193,2.87,3.3834,0.5466,108.974,0.1921,0.2675,Right (+36/-78/+158),-3.85945,Distorted Icosahedral (non-bulk-like)
+386,rep_10,193,193,2.99,3.4145,0.5389,108.596,0.2842,0.2136,Left (-36/+78/-158),-3.87577,Distorted Icosahedral (non-bulk-like)
+386,rep_11,193,193,2.89,3.4145,0.5233,108.211,0.1838,0.2859,Right (+36/-78/+158),-3.85453,Distorted Icosahedral (non-bulk-like)
+386,rep_12,193,193,2.93,3.3109,0.5699,109.054,0.1732,0.1885,Left (-36/+78/-158),-3.86387,Distorted Icosahedral (non-bulk-like)
+386,rep_13,193,193,2.85,3.3523,0.6062,109.643,0.3757,0.1911,Right (+36/-78/+158),-3.89514,Intermediate / Partially Crystalline
+386,rep_14,193,193,2.85,3.3368,0.5829,109.136,0.2172,0.2137,Left (-36/+78/-158),-3.86466,Distorted Icosahedral (non-bulk-like)
+386,rep_15,193,193,3.29,3.4508,0.5751,108.314,0.6872,0.0064,Left (-36/+78/-158),-4.01108,Intermediate / Partially Crystalline
+386,rep_16,193,193,2.89,3.3264,0.557,109.06,0.1686,0.4062,Left (-36/+78/-158),-3.86333,Distorted Icosahedral (non-bulk-like)
+386,rep_17,193,193,2.85,3.456,0.6062,109.429,0.9184,0.0022,Left (-36/+78/-158),-4.05817,Zincblende-type (bulk-like)
+386,rep_18,193,193,2.81,3.3264,0.5777,109.409,0.1965,0.2512,Right (+36/-78/+158),-3.86622,Distorted Icosahedral (non-bulk-like)
+386,rep_19,193,193,2.97,3.3575,0.5907,109.037,0.2095,0.2687,Right (+36/-78/+158),-3.85553,Distorted Icosahedral (non-bulk-like)
+408,rep_00,204,204,2.99,3.4657,0.5515,108.325,0.1628,0.2637,Right (+36/-78/+158),-3.88314,Distorted Icosahedral (non-bulk-like)
+408,rep_01,204,204,2.99,3.4363,0.5809,108.751,0.8832,0.0,Right (+36/-78/+158),-4.06997,Zincblende-type (bulk-like)
+408,rep_02,204,204,2.89,3.3922,0.5686,109.045,0.2773,0.242,Left (-36/+78/-158),-3.89347,Distorted Icosahedral (non-bulk-like)
+408,rep_03,204,204,2.87,3.3676,0.5539,109.102,0.1686,0.2688,Right (+36/-78/+158),-3.88806,Distorted Icosahedral (non-bulk-like)
+408,rep_04,204,204,2.79,3.3971,0.6029,109.202,0.7791,0.0037,Right (+36/-78/+158),-4.01688,Intermediate / Partially Crystalline
+408,rep_05,204,204,2.81,3.3775,0.5564,108.782,0.2033,0.0303,Left (-36/+78/-158),-3.86116,Distorted Icosahedral (non-bulk-like)
+408,rep_06,204,204,2.87,3.4657,0.5882,108.972,0.8393,0.0014,Right (+36/-78/+158),-4.06816,Intermediate / Partially Crystalline
+408,rep_07,204,204,3.07,3.3922,0.5809,109.252,0.6171,0.0309,Left (-36/+78/-158),-3.96001,Intermediate / Partially Crystalline
+408,rep_08,204,204,2.83,3.3578,0.5319,108.93,0.1611,0.0189,Right (+36/-78/+158),-3.87281,Distorted Icosahedral (non-bulk-like)
+408,rep_09,204,204,2.81,3.2745,0.5662,109.504,0.2085,0.1794,Right (+36/-78/+158),-3.86008,Distorted Icosahedral (non-bulk-like)
+408,rep_10,204,204,2.87,3.3775,0.6005,109.255,0.8186,0.0019,Right (+36/-78/+158),-4.04703,Intermediate / Partially Crystalline
+408,rep_11,204,204,2.89,3.2892,0.5343,109.489,0.1918,0.2389,Left (-36/+78/-158),-3.90815,Distorted Icosahedral (non-bulk-like)
+408,rep_12,204,204,2.83,3.348,0.5931,109.215,0.2523,0.2343,Right (+36/-78/+158),-3.86736,Distorted Icosahedral (non-bulk-like)
+408,rep_13,204,204,2.97,3.3235,0.5441,109.166,0.1862,0.146,Left (-36/+78/-158),-3.88615,Distorted Icosahedral (non-bulk-like)
+408,rep_14,204,204,2.85,3.4167,0.6201,109.343,0.9144,0.0016,Left (-36/+78/-158),-4.07604,Zincblende-type (bulk-like)
+408,rep_15,204,204,3.03,3.3382,0.5539,109.08,0.1998,0.0485,Right (+36/-78/+158),-3.86725,Distorted Icosahedral (non-bulk-like)
+408,rep_16,204,204,3.07,3.3578,0.5417,108.905,0.1758,0.2718,Left (-36/+78/-158),-3.89269,Distorted Icosahedral (non-bulk-like)
+408,rep_17,204,204,2.89,3.3137,0.5637,109.433,0.2507,0.1608,Left (-36/+78/-158),-3.89101,Distorted Icosahedral (non-bulk-like)
+408,rep_18,204,204,2.95,3.3431,0.5392,108.89,0.166,0.1228,Right (+36/-78/+158),-3.8744,Distorted Icosahedral (non-bulk-like)
+408,rep_19,204,204,2.89,3.3725,0.5833,109.226,0.2062,0.3013,Right (+36/-78/+158),-3.86657,Distorted Icosahedral (non-bulk-like)
+428,rep_00,214,214,2.91,3.3879,0.5958,109.174,0.2195,0.34,Right (+36/-78/+158),-3.91123,Distorted Icosahedral (non-bulk-like)
+428,rep_01,214,214,2.93,3.4065,0.5841,108.977,0.1618,0.4238,Right (+36/-78/+158),-3.95433,Distorted Icosahedral (non-bulk-like)
+428,rep_02,214,214,2.91,3.4019,0.6145,109.129,0.8405,0.0012,Right (+36/-78/+158),-4.07924,Intermediate / Partially Crystalline
+428,rep_03,214,214,3.03,3.4112,0.5304,108.907,0.167,0.1759,Left (-36/+78/-158),-3.89245,Distorted Icosahedral (non-bulk-like)
+428,rep_04,214,214,2.89,3.3598,0.5701,109.356,0.1678,0.3272,Right (+36/-78/+158),-3.87349,Distorted Icosahedral (non-bulk-like)
+428,rep_05,214,214,2.91,3.3832,0.5631,109.187,0.2235,0.0037,Right (+36/-78/+158),-3.88891,Distorted Icosahedral (non-bulk-like)
+428,rep_06,214,214,2.99,3.3879,0.5561,108.937,0.2026,0.0056,Left (-36/+78/-158),-3.89473,Distorted Icosahedral (non-bulk-like)
+428,rep_07,214,214,3.01,3.3879,0.5631,108.674,0.1794,0.2194,Left (-36/+78/-158),-3.87925,Distorted Icosahedral (non-bulk-like)
+428,rep_08,214,214,2.87,3.4439,0.6192,109.384,0.921,0.0004,Left (-36/+78/-158),-4.08965,Zincblende-type (bulk-like)
+428,rep_09,214,214,2.87,3.2991,0.5864,109.57,0.1925,0.174,Left (-36/+78/-158),-3.88326,Distorted Icosahedral (non-bulk-like)
+428,rep_10,214,214,2.85,3.3037,0.5631,109.297,0.1694,0.0352,Left (-36/+78/-158),-3.8698,Distorted Icosahedral (non-bulk-like)
+428,rep_11,214,214,2.85,3.3785,0.5678,109.113,0.1949,0.3355,Left (-36/+78/-158),-3.88339,Distorted Icosahedral (non-bulk-like)
+428,rep_12,214,214,2.83,3.3505,0.5794,109.386,0.2076,0.1181,Left (-36/+78/-158),-3.90047,Distorted Icosahedral (non-bulk-like)
+428,rep_13,214,214,2.87,3.3364,0.5818,109.136,0.1931,0.1493,Left (-36/+78/-158),-3.90928,Distorted Icosahedral (non-bulk-like)
+428,rep_14,214,214,2.83,3.472,0.6051,109.356,0.9172,0.0017,Left (-36/+78/-158),-4.09557,Zincblende-type (bulk-like)
+428,rep_15,214,214,2.85,3.3551,0.5631,109.355,0.2058,0.1621,Left (-36/+78/-158),-3.8872,Distorted Icosahedral (non-bulk-like)
+428,rep_16,214,214,2.83,3.3972,0.5701,108.847,0.2091,0.25,Right (+36/-78/+158),-3.87004,Distorted Icosahedral (non-bulk-like)
+428,rep_17,214,214,2.97,3.3411,0.5561,109.037,0.1579,0.3057,Left (-36/+78/-158),-3.89382,Distorted Icosahedral (non-bulk-like)
+428,rep_18,214,214,2.87,3.3785,0.5584,108.93,0.1796,0.2991,Left (-36/+78/-158),-3.8869,Distorted Icosahedral (non-bulk-like)
+428,rep_19,214,214,2.99,3.4206,0.5397,108.573,0.2563,0.1599,Right (+36/-78/+158),-3.87336,Distorted Icosahedral (non-bulk-like)
+512,rep_00,256,256,3.01,3.4531,0.6191,108.937,0.8641,0.0005,Right (+36/-78/+158),-4.16709,Zincblende-type (bulk-like)
+512,rep_01,256,256,3.01,3.3398,0.5977,109.456,0.2468,0.1553,Left (-36/+78/-158),-3.94715,Distorted Icosahedral (non-bulk-like)
+512,rep_02,256,256,2.85,3.3594,0.5781,109.599,0.2198,0.3641,Left (-36/+78/-158),-3.95707,Distorted Icosahedral (non-bulk-like)
+512,rep_03,256,256,2.85,3.4648,0.6328,109.427,0.8816,0.0013,Right (+36/-78/+158),-4.17412,Zincblende-type (bulk-like)
+512,rep_04,256,256,3.11,3.4141,0.6387,109.344,0.1566,0.173,Left (-36/+78/-158),-4.01892,Distorted Icosahedral (non-bulk-like)
+512,rep_05,256,256,2.83,3.3984,0.5703,108.929,0.3379,0.0129,Right (+36/-78/+158),-3.94104,Distorted Icosahedral (non-bulk-like)
+512,rep_06,256,256,2.87,3.4609,0.6328,109.43,0.9768,0.001,Left (-36/+78/-158),-4.16883,Zincblende-type (bulk-like)
+512,rep_07,256,256,2.83,3.4258,0.5742,108.734,0.197,0.0932,Left (-36/+78/-158),-3.91346,Distorted Icosahedral (non-bulk-like)
+512,rep_08,256,256,2.83,3.3672,0.5645,109.214,0.1938,0.1552,Right (+36/-78/+158),-3.91553,Distorted Icosahedral (non-bulk-like)
+512,rep_09,256,256,2.91,3.3711,0.5469,108.891,0.2139,0.0833,Left (-36/+78/-158),-3.92038,Distorted Icosahedral (non-bulk-like)
+512,rep_10,256,256,2.81,3.418,0.5898,108.923,0.1906,0.0699,Left (-36/+78/-158),-3.93696,Distorted Icosahedral (non-bulk-like)
+512,rep_11,256,256,3.13,3.4805,0.6133,108.903,0.936,0.0021,Right (+36/-78/+158),-4.15705,Zincblende-type (bulk-like)
+512,rep_12,256,256,3.01,3.4141,0.5645,108.645,0.1798,0.1484,Right (+36/-78/+158),-3.93839,Distorted Icosahedral (non-bulk-like)
+512,rep_13,256,256,2.83,3.4375,0.6152,109.371,0.9824,0.0028,Left (-36/+78/-158),-4.14267,Zincblende-type (bulk-like)
+512,rep_14,256,256,2.99,3.4414,0.5723,108.639,0.2048,0.1908,Right (+36/-78/+158),-3.92263,Distorted Icosahedral (non-bulk-like)
+512,rep_15,256,256,2.83,3.4883,0.6406,109.402,0.9296,0.0013,Left (-36/+78/-158),-4.18263,Zincblende-type (bulk-like)
+512,rep_16,256,256,2.87,3.4297,0.6211,109.243,0.8675,0.0017,Right (+36/-78/+158),-4.16309,Zincblende-type (bulk-like)
+512,rep_17,256,256,3.25,3.4609,0.6055,109.068,0.7804,0.0022,Right (+36/-78/+158),-4.12964,Intermediate / Partially Crystalline
+512,rep_18,256,256,2.87,3.3828,0.5625,109.136,0.2019,0.0549,Right (+36/-78/+158),-3.92846,Distorted Icosahedral (non-bulk-like)
+512,rep_19,256,256,2.85,3.3789,0.5684,109.224,0.1703,0.4039,Left (-36/+78/-158),-3.92802,Distorted Icosahedral (non-bulk-like)
+729,rep_00,364,365,2.85,3.4595,0.572,108.9,0.1865,0.2129,Right (+36/-78/+158),-4.02111,Distorted Icosahedral (non-bulk-like)
+729,rep_01,364,365,2.93,3.4348,0.5995,108.978,0.2007,0.0191,Right (+36/-78/+158),-4.01194,Distorted Icosahedral (non-bulk-like)
+729,rep_02,364,365,3.15,3.5281,0.6049,108.648,0.5305,0.0089,Left (-36/+78/-158),-4.13876,Intermediate / Partially Crystalline
+729,rep_03,364,365,2.97,3.4568,0.5761,108.987,0.2133,0.068,Left (-36/+78/-158),-4.01307,Distorted Icosahedral (non-bulk-like)
+729,rep_04,364,365,3.17,3.5309,0.6571,109.33,0.8534,0.0018,Right (+36/-78/+158),-4.27027,Zincblende-type (bulk-like)
+729,rep_05,364,365,2.83,3.4952,0.561,108.618,0.192,0.0114,Left (-36/+78/-158),-4.02141,Distorted Icosahedral (non-bulk-like)
+729,rep_06,364,365,2.91,3.476,0.6187,108.97,0.3319,0.1294,Right (+36/-78/+158),-4.06359,Distorted Icosahedral (non-bulk-like)
+729,rep_07,364,365,2.87,3.454,0.5734,108.892,0.241,0.0131,Right (+36/-78/+158),-4.01796,Distorted Icosahedral (non-bulk-like)
+729,rep_08,364,365,2.87,3.5007,0.5775,108.589,0.1949,0.0365,Left (-36/+78/-158),-4.01162,Distorted Icosahedral (non-bulk-like)
+729,rep_09,364,365,2.87,3.4733,0.6365,109.164,0.5533,0.0177,Right (+36/-78/+158),-4.13469,Intermediate / Partially Crystalline
+729,rep_10,364,365,2.87,3.5254,0.5748,108.441,0.1939,0.0363,Left (-36/+78/-158),-4.03053,Distorted Icosahedral (non-bulk-like)
+729,rep_11,364,365,2.97,3.5007,0.5953,109.021,0.2689,0.0691,Left (-36/+78/-158),-4.04049,Distorted Icosahedral (non-bulk-like)
+729,rep_12,364,365,2.85,3.5226,0.6749,109.394,0.9597,0.001,Left (-36/+78/-158),-4.31677,Zincblende-type (bulk-like)
+729,rep_13,364,365,2.83,3.4678,0.6063,109.008,0.2214,0.0622,Right (+36/-78/+158),-4.01398,Distorted Icosahedral (non-bulk-like)
+729,rep_14,364,365,2.91,3.4787,0.5871,108.808,0.2061,0.0452,Left (-36/+78/-158),-4.02531,Distorted Icosahedral (non-bulk-like)
+729,rep_15,364,365,2.85,3.476,0.6118,109.135,0.2207,0.0605,Left (-36/+78/-158),-4.0412,Distorted Icosahedral (non-bulk-like)
+729,rep_16,364,365,2.85,3.5199,0.5569,108.44,0.1863,0.0447,Right (+36/-78/+158),-4.01759,Distorted Icosahedral (non-bulk-like)
+729,rep_17,364,365,2.89,3.561,0.6667,109.157,0.8723,0.0004,Left (-36/+78/-158),-4.32021,Zincblende-type (bulk-like)
+729,rep_18,364,365,3.13,3.5748,0.668,109.254,0.8229,0.0006,Left (-36/+78/-158),-4.29449,Intermediate / Partially Crystalline
+729,rep_19,364,365,2.99,3.4705,0.5624,108.506,0.2013,0.1313,Right (+36/-78/+158),-4.00297,Distorted Icosahedral (non-bulk-like)
+1000,rep_00,500,500,2.97,3.588,0.59,108.441,0.1811,0.0708,Left (-36/+78/-158),-4.09595,Distorted Icosahedral (non-bulk-like)
+1000,rep_01,500,500,2.83,3.53,0.632,108.969,0.3623,0.0581,Right (+36/-78/+158),-4.16182,Intermediate / Partially Crystalline
+1000,rep_02,500,500,2.87,3.532,0.63,108.989,0.2877,0.0457,Right (+36/-78/+158),-4.13115,Distorted Icosahedral (non-bulk-like)
+1000,rep_03,500,500,2.83,3.578,0.685,109.006,0.7135,0.0067,Left (-36/+78/-158),-4.32172,Intermediate / Partially Crystalline
+1000,rep_04,500,500,2.85,3.564,0.7,109.405,0.9329,0.0004,Left (-36/+78/-158),-4.41577,Zincblende-type (bulk-like)
+1000,rep_05,500,500,2.81,3.536,0.624,108.931,0.3952,0.113,Right (+36/-78/+158),-4.15124,Intermediate / Partially Crystalline
+1000,rep_06,500,500,2.83,3.534,0.615,108.871,0.3177,0.0799,Left (-36/+78/-158),-4.12838,Distorted Icosahedral (non-bulk-like)
+1000,rep_07,500,500,2.93,3.54,0.651,109.173,0.3759,0.1477,Right (+36/-78/+158),-4.1527,Intermediate / Partially Crystalline
+1000,rep_08,500,500,2.85,3.566,0.641,108.845,0.3863,0.0648,Left (-36/+78/-158),-4.16703,Intermediate / Partially Crystalline
+1000,rep_09,500,500,2.79,3.572,0.699,109.413,0.8487,0.0009,Left (-36/+78/-158),-4.39111,Intermediate / Partially Crystalline
+1000,rep_10,500,500,2.85,3.5,0.605,108.694,0.1894,0.2473,Left (-36/+78/-158),-4.09088,Distorted Icosahedral (non-bulk-like)
+1000,rep_11,500,500,2.85,3.556,0.618,108.793,0.2222,0.0177,Right (+36/-78/+158),-4.10921,Distorted Icosahedral (non-bulk-like)
+1000,rep_12,500,500,2.85,3.514,0.587,108.904,0.253,0.1483,Right (+36/-78/+158),-4.09548,Distorted Icosahedral (non-bulk-like)
+1000,rep_13,500,500,2.91,3.536,0.61,108.859,0.4073,0.0984,Left (-36/+78/-158),-4.15271,Intermediate / Partially Crystalline
+1000,rep_14,500,500,2.85,3.502,0.603,109.02,0.2555,0.0936,Right (+36/-78/+158),-4.10339,Distorted Icosahedral (non-bulk-like)
+1000,rep_15,500,500,2.89,3.586,0.622,108.715,0.4542,0.0447,Left (-36/+78/-158),-4.18755,Intermediate / Partially Crystalline
+1000,rep_16,500,500,2.89,3.568,0.616,108.66,0.3833,0.0494,Left (-36/+78/-158),-4.15207,Intermediate / Partially Crystalline
+1000,rep_17,500,500,2.87,3.532,0.595,108.53,0.2155,0.117,Left (-36/+78/-158),-4.10316,Distorted Icosahedral (non-bulk-like)
+1000,rep_18,500,500,2.89,3.518,0.616,108.774,0.2391,0.167,Left (-36/+78/-158),-4.09376,Distorted Icosahedral (non-bulk-like)
+1000,rep_19,500,500,2.91,3.55,0.71,109.502,0.8295,0.0047,Left (-36/+78/-158),-4.38438,Intermediate / Partially Crystalline
+1728,rep_00,864,864,2.89,3.6157,0.6296,108.71,0.2519,0.0517,Right (+36/-78/+158),-4.20377,Distorted Icosahedral (non-bulk-like)
+1728,rep_01,864,864,2.83,3.5856,0.6325,108.765,0.2654,0.0905,Right (+36/-78/+158),-4.20623,Distorted Icosahedral (non-bulk-like)
+1728,rep_02,864,864,2.93,3.6215,0.7083,109.12,0.7335,0.002,Left (-36/+78/-158),-4.45118,Intermediate / Partially Crystalline
+1728,rep_03,864,864,2.85,3.5995,0.6186,108.523,0.2241,0.0634,Left (-36/+78/-158),-4.16783,Distorted Icosahedral (non-bulk-like)
+1728,rep_04,864,864,2.89,3.6377,0.6898,108.883,0.6274,0.0117,Left (-36/+78/-158),-4.3911,Intermediate / Partially Crystalline
+1728,rep_05,864,864,2.87,3.6516,0.6343,108.436,0.283,0.0257,Left (-36/+78/-158),-4.21967,Distorted Icosahedral (non-bulk-like)
+1728,rep_06,864,864,2.83,3.603,0.7176,109.368,0.8699,0.0015,Left (-36/+78/-158),-4.51535,Zincblende-type (bulk-like)
+1728,rep_07,864,864,2.81,3.6123,0.7292,109.409,0.8447,0.0012,Left (-36/+78/-158),-4.5111,Intermediate / Partially Crystalline
+1728,rep_08,864,864,2.85,3.6331,0.7355,109.275,0.9339,0.0002,Left (-36/+78/-158),-4.57681,Zincblende-type (bulk-like)
+1728,rep_09,864,864,2.81,3.5972,0.6725,109.043,0.6041,0.0061,Left (-36/+78/-158),-4.32866,Intermediate / Partially Crystalline
+1728,rep_10,864,864,2.83,3.6377,0.6516,108.688,0.4485,0.0246,Right (+36/-78/+158),-4.28713,Intermediate / Partially Crystalline
+1728,rep_11,864,864,2.83,3.5961,0.6296,108.743,0.3401,0.0082,Right (+36/-78/+158),-4.21009,Distorted Icosahedral (non-bulk-like)
+1728,rep_12,864,864,2.89,3.5984,0.7367,109.482,0.9267,0.0013,Left (-36/+78/-158),-4.54443,Zincblende-type (bulk-like)
+1728,rep_13,864,864,2.89,3.5625,0.6406,108.822,0.2612,0.0243,Left (-36/+78/-158),-4.19414,Distorted Icosahedral (non-bulk-like)
+1728,rep_14,864,864,3.21,3.6377,0.7043,108.957,0.7822,0.0008,Right (+36/-78/+158),-4.48212,Intermediate / Partially Crystalline
+1728,rep_15,864,864,2.91,3.6343,0.7222,109.183,0.8558,0.0006,Left (-36/+78/-158),-4.54719,Zincblende-type (bulk-like)
+1728,rep_16,864,864,3.11,3.6389,0.7303,109.171,0.9316,0.0002,Right (+36/-78/+158),-4.56904,Zincblende-type (bulk-like)
+1728,rep_17,864,864,2.85,3.6053,0.6291,108.78,0.3111,0.0206,Left (-36/+78/-158),-4.22577,Distorted Icosahedral (non-bulk-like)
+1728,rep_18,864,864,2.89,3.603,0.7263,109.355,0.8942,0.0005,Left (-36/+78/-158),-4.51911,Zincblende-type (bulk-like)
+1728,rep_19,864,864,2.97,3.6516,0.6701,108.693,0.5018,0.0304,Right (+36/-78/+158),-4.33568,Intermediate / Partially Crystalline
+2744,rep_00,1372,1372,2.83,3.6698,0.6589,108.759,0.4557,0.0088,Right (+36/-78/+158),-4.35947,Intermediate / Partially Crystalline
+2744,rep_01,1372,1372,2.83,3.6465,0.668,108.77,0.4423,0.0435,Right (+36/-78/+158),-4.34058,Intermediate / Partially Crystalline
+2744,rep_02,1372,1372,2.81,3.6487,0.6808,108.937,0.5856,0.0317,Right (+36/-78/+158),-4.38468,Intermediate / Partially Crystalline
+2744,rep_03,1372,1372,2.83,3.6348,0.6811,108.917,0.6239,0.0132,Right (+36/-78/+158),-4.39869,Intermediate / Partially Crystalline
+2744,rep_04,1372,1372,2.87,3.5904,0.6163,108.538,0.24,0.1079,Right (+36/-78/+158),-4.18704,Distorted Icosahedral (non-bulk-like)
+2744,rep_05,1372,1372,2.87,3.6086,0.6702,109.038,0.6065,0.0015,Left (-36/+78/-158),-4.36875,Intermediate / Partially Crystalline
+2744,rep_06,1372,1372,2.83,3.6319,0.734,109.4,0.8329,0.0022,Left (-36/+78/-158),-4.53743,Intermediate / Partially Crystalline
+2744,rep_07,1372,1372,2.87,3.6538,0.5988,108.33,0.2174,0.028,Right (+36/-78/+158),-4.21456,Distorted Icosahedral (non-bulk-like)
+2744,rep_08,1372,1372,2.85,3.6822,0.687,108.672,0.4916,0.0002,Left (-36/+78/-158),-4.399,Intermediate / Partially Crystalline
+2744,rep_09,1372,1372,2.83,3.586,0.6356,108.875,0.2949,0.014,Right (+36/-78/+158),-4.20969,Distorted Icosahedral (non-bulk-like)
+2744,rep_10,1372,1372,3.17,3.6552,0.7351,109.212,0.8434,0.0024,Right (+36/-78/+158),-4.5874,Intermediate / Partially Crystalline
+2744,rep_11,1372,1372,2.85,3.5831,0.6837,109.154,0.6683,0.0104,Left (-36/+78/-158),-4.37652,Intermediate / Partially Crystalline
+2744,rep_12,1372,1372,2.85,3.6101,0.6235,108.65,0.2946,0.0045,Left (-36/+78/-158),-4.22777,Distorted Icosahedral (non-bulk-like)
+2744,rep_13,1372,1372,2.85,3.5969,0.6053,108.452,0.2349,0.0439,Left (-36/+78/-158),-4.18711,Distorted Icosahedral (non-bulk-like)
+2744,rep_14,1372,1372,2.79,3.672,0.738,109.224,0.789,0.0003,Left (-36/+78/-158),-4.57973,Intermediate / Partially Crystalline
+2744,rep_15,1372,1372,2.91,3.6305,0.6651,108.843,0.4808,0.0127,Left (-36/+78/-158),-4.33719,Intermediate / Partially Crystalline
+2744,rep_16,1372,1372,2.85,3.6596,0.6644,108.671,0.441,0.0135,Left (-36/+78/-158),-4.37713,Intermediate / Partially Crystalline
+2744,rep_17,1372,1372,2.97,3.602,0.6432,108.643,0.5118,0.0366,Right (+36/-78/+158),-4.29853,Intermediate / Partially Crystalline
+2744,rep_18,1372,1372,2.89,3.6319,0.6964,109.022,0.6506,0.0015,Left (-36/+78/-158),-4.44704,Intermediate / Partially Crystalline
+2744,rep_19,1372,1372,3.03,3.6574,0.7617,109.435,0.9405,0.001,Right (+36/-78/+158),-4.67076,Zincblende-type (bulk-like)
+4096,rep_00,2048,2048,3.21,3.6562,0.7407,109.165,0.8901,0.0001,Left (-36/+78/-158),-4.62816,Zincblende-type (bulk-like)
+4096,rep_01,2048,2048,2.87,3.6353,0.6409,108.559,0.2602,0.0217,Left (-36/+78/-158),-4.25884,Distorted Icosahedral (non-bulk-like)
+4096,rep_02,2048,2048,2.91,3.6719,0.7112,108.993,0.7133,0.004,Left (-36/+78/-158),-4.51653,Intermediate / Partially Crystalline
+4096,rep_03,2048,2048,2.87,3.6562,0.752,109.401,0.8978,0.0001,Left (-36/+78/-158),-4.63214,Zincblende-type (bulk-like)
+4096,rep_04,2048,2048,2.87,3.6655,0.6538,108.571,0.2946,0.0224,Right (+36/-78/+158),-4.34465,Distorted Icosahedral (non-bulk-like)
+4096,rep_05,2048,2048,2.85,3.7046,0.6814,108.725,0.4934,0.0194,Left (-36/+78/-158),-4.43359,Intermediate / Partially Crystalline
+4096,rep_06,2048,2048,2.83,3.6318,0.6462,108.686,0.3732,0.0004,Right (+36/-78/+158),-4.28686,Intermediate / Partially Crystalline
+4096,rep_07,2048,2048,2.89,3.645,0.7214,109.158,0.7405,0.0022,Right (+36/-78/+158),-4.53877,Intermediate / Partially Crystalline
+4096,rep_08,2048,2048,2.91,3.6348,0.6396,108.609,0.3758,0.0255,Left (-36/+78/-158),-4.27773,Intermediate / Partially Crystalline
+4096,rep_09,2048,2048,2.87,3.6382,0.6331,108.559,0.2204,0.0119,Left (-36/+78/-158),-4.25933,Distorted Icosahedral (non-bulk-like)
+4096,rep_10,2048,2048,2.91,3.71,0.6772,108.543,0.5197,0.0081,Left (-36/+78/-158),-4.46862,Intermediate / Partially Crystalline
+4096,rep_11,2048,2048,2.85,3.6421,0.6904,108.969,0.5566,0.0023,Left (-36/+78/-158),-4.40449,Intermediate / Partially Crystalline
+4096,rep_12,2048,2048,2.83,3.6714,0.6848,108.829,0.6152,0.0319,Right (+36/-78/+158),-4.45367,Intermediate / Partially Crystalline
+4096,rep_13,2048,2048,2.95,3.6943,0.6943,108.735,0.6651,0.0059,Left (-36/+78/-158),-4.5255,Intermediate / Partially Crystalline
+4096,rep_14,2048,2048,2.87,3.7256,0.7119,108.809,0.5804,0.0118,Left (-36/+78/-158),-4.53128,Intermediate / Partially Crystalline
+4096,rep_15,2048,2048,2.91,3.6343,0.6765,108.767,0.573,0.0038,Right (+36/-78/+158),-4.38398,Intermediate / Partially Crystalline
+4096,rep_16,2048,2048,2.89,3.7246,0.6477,108.293,0.3469,0.0154,Left (-36/+78/-158),-4.36551,Distorted Icosahedral (non-bulk-like)
+4096,rep_17,2048,2048,2.85,3.6318,0.6228,108.517,0.2208,0.004,Left (-36/+78/-158),-4.23788,Distorted Icosahedral (non-bulk-like)
+4096,rep_18,2048,2048,2.87,3.6567,0.666,108.573,0.4408,0.0196,Right (+36/-78/+158),-4.33698,Intermediate / Partially Crystalline
+4096,rep_19,2048,2048,2.81,3.665,0.7585,109.339,0.869,0.0006,Right (+36/-78/+158),-4.64376,Zincblende-type (bulk-like)

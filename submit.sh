@@ -16,7 +16,7 @@ else
 fi
 
 SIZES=(100 386 408 428 512 729 1000 1728 2744 4096 8000)
-CORES=(1   2   2   2   3   4   4    6    8    12   12)
+CORES=(4   8   8   8   10  12  12   16   24   24   48)
 NUM_REPS=20
 
 mkdir -p "${HOME}/logs" "${HOME}/run"
@@ -27,13 +27,19 @@ for i in "${!SIZES[@]}"; do
     NA=$(( N / 2 ))
     NB=$(( N - NA ))
 
+    if (( NP <= 24 )); then
+        SOCKET_DIRECTIVE="#SBATCH --sockets-per-node=1"
+    else
+        SOCKET_DIRECTIVE="#SBATCH --exclusive"
+    fi
+
     sbatch <<EOF
 #!/bin/bash
 #SBATCH --job-name=msc_N${N}_${MODE}
 #SBATCH --account=plgmnsealter-cpu
 #SBATCH --partition=plgrid
-#SBATCH --output=${HOME}/logs/slurm_N${N}_%A_%a.out
-#SBATCH --error=${HOME}/logs/slurm_N${N}_%A_%a.err
+#SBATCH --output=${HOME}/mcswaps/logs/slurm_N${N}_%A_%a.out
+#SBATCH --error=${HOME}/mcswaps/logs/slurm_N${N}_%A_%a.err
 #SBATCH --array=0-$(( NUM_REPS - 1 ))
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -47,7 +53,7 @@ REP=\${SLURM_ARRAY_TASK_ID}
 REPDIR=\$(printf "rep_%02d" "\${REP}")
 
 # Target: \$SCRATCH/N*/rep_*/{log.lammps,traj.lammpstrj,final_config.data}
-OUTDIR="\${SCRATCH}/N${N}"
+OUTDIR="\${SCRATCH}/mcswaps/N${N}"
 mkdir -p "\${OUTDIR}/\${REPDIR}"
 
 # Copy inputs into each replica's directory to prevent race conditions
