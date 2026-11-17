@@ -446,7 +446,7 @@ def plot_paper_figure1(df: pd.DataFrame, detailed_by_size: dict, out_dir: Path):
     plt.colorbar(im3, ax=axes[4]).ax.set_visible(False)
 
     plt.tight_layout()
-    out_fig = out_dir / "structural_transition_summary.png"
+    out_fig = out_dir / "structural_transition_summary.svg"
     plt.savefig(out_fig, dpi=300)
     print(f"\nSaved 5-panel paper summary figure to: {out_fig}")
 
@@ -507,7 +507,7 @@ def analyze_project_directory(root_dir: Path = Path(".")):
 
     summary_by_size.to_csv(root_dir / "structural_summary_by_size.csv", index=False)
     print(summary_by_size.to_string(index=False))
-    plot_paper_figure1(df, detailed_by_size, root_dir)
+    plot_paper_figure1(df, detailed_by_size, Path("results"))
     return df
 
 
