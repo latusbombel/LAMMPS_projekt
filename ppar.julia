@@ -1,0 +1,27 @@
+pptype oscil6
+defescale 2.0
+rres 2.3
+defpair  Ga As
+# defrc_apply 4.86
+a0 = 1
+a1 = 15
+a2 = 1
+a3 =  7.0897287939348725
+a4 =  -3.60291
+a5 = 3
+defpair  As As
+# defrc_apply 7.8
+a0 = 1
+a1 = 15
+a2 = 1
+a3 =  5.156871891460753
+a4 =  -0.181908
+a5 = 3
+defpair  Ga Ga
+# defrc_apply 7.8
+a0 = 1
+a1 = 15
+a2 = 1
+a3 =  5.3704425128305555 
+a4 =  -0.6976549294087025
+a5 = 3

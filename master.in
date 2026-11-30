@@ -1,0 +1,122 @@
+# ============================================================================
+# Master Self-Assembly Script
+# ============================================================================
+
+units           metal
+atom_style      atomic
+boundary        p p p
+atom_modify     sort 1000 2.0
+
+# --- 1. Temperature Schedule ---
+variable        T_start       equal 3500.0
+variable        T_nuc_hi      equal 3300.0
+variable        T_nuc_lo      equal 1500.0
+variable        T_end         equal 350.0
+
+variable        n_nuc_stages  equal 18
+
+variable        steps_gas     equal round(0.08*${nsteps})
+variable        steps_nuc_tot equal round(0.72*${nsteps})
+variable        steps_nuc_stg equal round(${steps_nuc_tot}/${n_nuc_stages})
+variable        steps_quench  equal ${nsteps}-${steps_gas}-(${n_nuc_stages}*${steps_nuc_stg})
+variable        dT_nuc        equal (${T_nuc_hi}-${T_nuc_lo})/${n_nuc_stages}
+
+# --- 2. Box and Random Gas Initialization ---
+variable        Ntot          equal ${NA}+${NB}
+variable        rho0          equal 0.001
+variable        Lhalf         equal 0.5*(${Ntot}/${rho0})^(1.0/3.0)
+
+variable        seedA         equal 100000+${Ntot}*1000+${NA}*100+${rep}
+variable        seedB         equal 300000+${Ntot}*1000+${NB}*100+${rep}
+variable        seedV         equal 500000+${Ntot}*1000+${rep}
+variable        seedMC_base   equal 700000+${Ntot}*1000+${rep}
+
+# region          simbox block -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf} -${Lhalf} ${Lhalf}
+region 			drop sphere 0 0 0 ${Lhalf}
+# create_box      2 simbox
+create_box      2 drop
+
+# create_atoms    1 random ${NA} ${seedA} simbox overlap 2.1 maxtry 5000
+# create_atoms    2 random ${NB} ${seedB} simbox overlap 2.1 maxtry 5000
+create_atoms    1 random ${NA} ${seedA} drop overlap 2.1 maxtry 5000
+create_atoms    2 random ${NB} ${seedB} drop overlap 2.1 maxtry 5000
+
+
+
+mass            1 74.9227
+mass            2 74.9227
+
+# --- 3. EOPP Potential ---
+pair_style      table linear 2000
+pair_coeff      1 1 table.eopp EOPP_AsAs 8.40
+pair_coeff      2 2 table.eopp EOPP_GaGa 8.30
+pair_coeff      1 2 table.eopp EOPP_GaAs 5.20
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# --- 4. Logging and Output ---
+timestep        0.005
+
+thermo          50000
+thermo_style    custom step temp pe ke etotal press spcpu
+thermo_modify   flush yes
+
+log             ${outdir}/${repdir}/log.lammps
+
+dump            traj all custom 50000 ${outdir}/${repdir}/traj.lammpstrj id type x y z
+dump_modify     traj sort id append yes
+
+fix             cancel_momentum all momentum 1000 linear 1 1 1 angular
+
+# Save a separate checkpoint every 5 million steps.
+restart         5000000 ${outdir}/${repdir}/restart.a ${outdir}/${repdir}/restart.b
+
+# comm_style      tiled
+# fix             bal all balance 50000 1.05 rcb
+
+# Initial velocities
+velocity        all create ${T_start} ${seedV} mom yes rot yes dist gaussian
+
+# ============================================================================
+# STAGE 1: Gas cooling (15%)
+# ============================================================================
+
+fix             cool_gas all nvt temp ${T_start} ${T_nuc_hi} 0.5
+run             ${steps_gas}
+unfix           cool_gas
+
+# ============================================================================
+# STAGE 2: Nucleation + MC swaps (70%)
+# ============================================================================
+
+variable        istage loop 1 ${n_nuc_stages}
+label           loop_nucleation
+
+    variable    T_hi  equal ${T_nuc_hi}-(${istage}-1)*${dT_nuc}
+    variable    T_lo  equal ${T_nuc_hi}-${istage}*${dT_nuc}
+    variable    T_mid equal 0.5*(${T_hi}+${T_lo})
+
+    variable    seedMC_stg equal ${seedMC_base}+1000*${istage}
+
+    fix         cool_nuc all nvt temp ${T_hi} ${T_lo} 0.5
+    fix         mc_swap all atom/swap 250 25 ${seedMC_stg} ${T_mid} ke yes types 1 2
+
+    run         ${steps_nuc_stg}
+
+    unfix       mc_swap
+    unfix       cool_nuc
+
+next            istage
+jump            SELF loop_nucleation
+
+# ============================================================================
+# STAGE 3: Quench (15%)
+# ============================================================================
+
+fix             cool_quench all nvt temp ${T_nuc_lo} ${T_end} 0.5
+run             ${steps_quench}
+unfix           cool_quench
+
+# --- Final Output ---
+write_data      ${outdir}/${repdir}/final_config.data nocoeff

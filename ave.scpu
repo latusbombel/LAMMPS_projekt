@@ -1,0 +1,29 @@
+#!/bin/bash
+# avg_scpu.sh - average S/CPU (thermo column) while mc_swap is on,
+# per replica, then across replicas, for each system.
+# Run from the project directory: ./avg_scpu.sh
+
+printf "%-8s %5s %14s %12s\n" system reps "mean S/CPU" "sd(reps)"
+
+for sysdir in $(ls -d N*/ | sort -V); do
+    sysdir=${sysdir%/}
+    awk -v sys="$sysdir" '
+    FNR == 1 { on = 0 }                                  # new log file: reset state
+    /^[ \t]*fix[ \t]+mc_swap/  { on = 1; next }          # mc_swap switched on
+    /^[ \t]*unfix[ \t]+mc_swap/ { on = 0; next }         # mc_swap switched off
+    # thermo data line: 7 numeric columns, S/CPU is the last one;
+    # S/CPU == 0 is the first line of each run, so it is skipped
+    on && NF == 7 && $1 ~ /^[0-9]+$/ && $7 ~ /^[0-9.eE+-]+$/ && $7 + 0 > 0 {
+        s[FILENAME] += $7; c[FILENAME]++
+    }
+    END {
+        for (f in s) {
+            m = s[f] / c[f]
+            sum += m; sumsq += m * m; n++
+        }
+        if (n == 0) { printf "%-8s %5s\n", sys, "no data"; exit }
+        avg = sum / n
+        sd = (n > 1) ? sqrt((sumsq - n * avg * avg) / (n - 1)) : 0
+        printf "%-8s %5d %14.1f %12.1f\n", sys, n, avg, sd
+    }' "$sysdir"/rep_*/log.lammps
+done
