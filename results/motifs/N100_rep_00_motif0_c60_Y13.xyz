@@ -1,0 +1,15 @@
+13
+Unwrapped Y13_icosahedron from N100/rep_00/final_config.data | center_id=60 (0-idx=59) | Y13_ids=[7, 26, 27, 34, 48, 58, 60, 68, 71, 80, 84, 86, 94] | X_ids=[1, 18, 21, 37, 41, 42, 56, 61, 62, 79, 81, 88, 92, 96]
+As       -2.522755      -0.564066       2.778128  # type=2 id=7 Y_SHELL
+As       -1.765972       3.141268       1.176674  # type=2 id=26 Y_SHELL
+As        0.824570      -2.762148       2.276810  # type=2 id=27 Y_SHELL
+As        4.024588      -0.370508       0.671238  # type=2 id=34 Y_SHELL
+As       -0.911827      -0.940468      -3.569914  # type=2 id=48 Y_SHELL
+As        2.718735       0.590969      -3.008316  # type=2 id=58 Y_SHELL
+As        0.000000       0.000000       0.000000  # type=2 id=60 CENTER
+As        2.106215       3.298538       0.203239  # type=2 id=68 Y_SHELL
+As        1.821444      -2.872591      -1.765175  # type=2 id=71 Y_SHELL
+As        1.395840       1.321495       3.081619  # type=2 id=80 Y_SHELL
+As       -0.758104       2.625328      -2.473719  # type=2 id=84 Y_SHELL
+As       -3.754446       0.539089      -1.033464  # type=2 id=86 Y_SHELL
+As       -2.029535      -3.258089      -0.300470  # type=2 id=94 Y_SHELL

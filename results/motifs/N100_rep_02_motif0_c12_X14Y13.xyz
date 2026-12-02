@@ -1,0 +1,29 @@
+27
+Unwrapped X14Y13_cage from N100/rep_02/final_config.data | center_id=12 (0-idx=11) | Y13_ids=[1, 4, 8, 11, 12, 32, 33, 46, 50, 60, 63, 72, 99] | X_ids=[3, 5, 24, 34, 43, 56, 59, 64, 70, 71, 74, 75, 77, 78]
+As        3.240499      -1.815113       1.046379  # type=2 id=1 Y_SHELL
+Ga       -1.418421       2.382442      -3.026148  # type=1 id=3 X_BRIDGE
+As        2.620792       2.276693       1.667570  # type=2 id=4 Y_SHELL
+Ga       -1.452578      -3.725800      -0.389061  # type=1 id=5 X_BRIDGE
+As        0.243660       3.426577      -1.527447  # type=2 id=8 Y_SHELL
+As       -0.829350       0.130981      -3.874323  # type=2 id=11 Y_SHELL
+As        0.000000       0.000000       0.000000  # type=2 id=12 CENTER
+Ga        0.420246       2.323477       0.615393  # type=1 id=24 X_BRIDGE
+As       -3.021551      -0.183548       2.268631  # type=2 id=32 Y_SHELL
+As        3.094412       0.448444      -1.901608  # type=2 id=33 Y_SHELL
+Ga       -2.762707      -2.509525       3.043766  # type=1 id=34 X_BRIDGE
+Ga       -2.868723      -1.376728      -3.463194  # type=1 id=43 X_BRIDGE
+As       -3.220652       2.132387      -1.298721  # type=2 id=46 Y_SHELL
+As       -0.706789      -3.143408       1.882341  # type=2 id=50 Y_SHELL
+Ga        0.969566      -1.360498       1.871159  # type=1 id=56 X_BRIDGE
+Ga        3.864613       0.510338       0.481201  # type=1 id=59 X_BRIDGE
+As       -1.216696       3.204916       2.152014  # type=2 id=60 Y_SHELL
+As       -3.122000      -2.043163      -1.120369  # type=2 id=63 Y_SHELL
+Ga       -2.419626       0.066332      -0.104572  # type=1 id=64 X_BRIDGE
+Ga       -3.134771       3.618147       0.665716  # type=1 id=70 X_BRIDGE
+Ga       -1.544334       1.206028       3.580841  # type=1 id=71 X_BRIDGE
+As        0.435591      -3.004681      -1.782429  # type=2 id=72 Y_SHELL
+Ga        2.241280       1.658556       3.994072  # type=1 id=74 X_BRIDGE
+Ga        2.639284      -3.470957      -0.743845  # type=1 id=75 X_BRIDGE
+Ga        2.441914       2.807083      -2.371819  # type=1 id=77 X_BRIDGE
+Ga        0.888605      -0.621727      -2.240433  # type=1 id=78 X_BRIDGE
+As        0.546482      -0.078836       3.913830  # type=2 id=99 Y_SHELL
