@@ -25,6 +25,7 @@ import freud
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 import networkx as nx
+import matplotlib.pyplot as plt
 
 
 def read_lammps_data(filepath: Path):
@@ -400,6 +401,49 @@ def analyze_file_worker(task_args):
         return sys_lbl, [], None, f"ERROR processing {filepath}: {e}"
 
 
+def plot_icosahedra_histogram(records, output_path="results/icosahedra_histogram.svg"):
+    df = pd.DataFrame(records)
+    # Filter only systems where motifs were found
+    df_motifs = df[(df['exact_Y13_icosahedra'] > 0) | (df['near_icosahedra'] > 0)].copy()
+    
+    if df_motifs.empty:
+        print("No icosahedral motifs found to plot.")
+        return
+
+    # Extract numeric size and group by System
+    df_motifs['Size'] = df_motifs['file'].str.extract(r'N(\d+)').astype(int)
+    df_motifs['System'] = 'N' + df_motifs['Size'].astype(str)
+    
+    summary = df_motifs.groupby('System').agg({
+        'Size': 'first',
+        'exact_Y13_icosahedra': 'sum',
+        'near_icosahedra': 'sum'
+    }).sort_values('Size')
+    
+    # FIX: Reset the index so 'System' becomes a regular column again
+    summary = summary.reset_index()
+
+    plt.figure(figsize=(10, 6))
+    bar_width = 0.6
+    x_pos = range(len(summary))
+
+    plt.bar(x_pos, summary['near_icosahedra'], width=bar_width, color='royalblue', alpha=0.3, 
+            label='Near-icosahedral centers')
+    plt.bar(x_pos, summary['exact_Y13_icosahedra'], width=bar_width, color='royalblue', alpha=1.0, 
+            label='Exact Y13 cores')
+
+    plt.xticks(x_pos, summary['System'])
+    plt.xlabel('System Size', fontsize=12)
+    plt.ylabel('Total Motifs Found', fontsize=12)
+    plt.title('Occurrence of icosahedral motifs', fontsize=14)
+    plt.legend()
+    plt.grid(axis='y', linestyle='--', alpha=0.7)
+    plt.tight_layout()
+    plt.savefig(output_path)
+    plt.close()
+    print(f"Saved histogram to {output_path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Parallel Core & X14Y13 Icosahedral Motif Analyzer based on structure.py")
     parser.add_argument("data_files", nargs="+", help="One or more LAMMPS data files (e.g. N*/rep*/final_config.data)")
@@ -453,6 +497,9 @@ def main():
                 records.append(rec)
 
     print("=" * 60)
+
+    plot_icosahedra_histogram(records)
+
     if args.csv and records:
         out_csv = Path(args.csv)
         out_csv.parent.mkdir(parents=True, exist_ok=True)
